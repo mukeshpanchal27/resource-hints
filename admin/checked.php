@@ -8,8 +8,9 @@ global $wpdb;
 
 
 foreach ( $checked_id as $value ){
+    $table_name = $wpdb->prefix . 'resource_hints_table';
     $wpdb->update( 
-        'link_types', 
+        $table_name, 
         array( 
             'status' => 1,  
         ), 
