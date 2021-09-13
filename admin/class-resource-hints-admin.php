@@ -51,7 +51,8 @@ class Resource_Hints_Admin {
 
 		$this->plugin_name = $plugin_name;
 		$this->version = $version;
-
+		
+		add_action('wp_head',[$this,'resource_hints_master_header_link']);
 	}
 
 	/**
@@ -74,6 +75,7 @@ class Resource_Hints_Admin {
 		 */
 
 		wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/resource-hints-admin.css', array(), $this->version, 'all' );
+		
 
 	}
 
@@ -98,6 +100,191 @@ class Resource_Hints_Admin {
 
 		wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/resource-hints-admin.js', array( 'jquery' ), $this->version, false );
 
+	}
+
+	public function resource_hints_master_admin_menu_page() {
+		add_menu_page(
+			__('Resource Hints','my-plugin'), 
+			'Resource Hints',
+			'manage_options',
+			'resource_hints',
+			array( $this, 'resource_hints_callback' ),
+			'dashicons-admin-site',         
+		 );
+	}
+
+	
+    public function resource_hints_master_header_link(){
+        
+		global $wpdb;                        
+		$table_name = $wpdb->prefix . 'resource_hints_table';    
+        $result = $wpdb->get_results("SELECT * FROM $table_name ");               
+        foreach( $result as $value ){                                      
+            $rel = $value->rel;
+            $as = $value->as;
+            $crossorigin = $value->crossorigin;
+            $href = $value->href;
+            $status = isset( $value->status ) ? $value->status : false ;
+            
+            if( $status ){
+                echo '<link rel="'.$rel.'" href="'.$href.'" as="'.$as.'" crossorigin="'.$crossorigin.'">';
+            }
+            
+        }
+    }
+
+	function resource_hints_form(){
+			
+		global $wpdb; 
+		$table_name = $wpdb->prefix . 'resource_hints_table';  
+		$rel = sanitize_text_field ($_POST['rel']);        
+		$as = sanitize_text_field ($_POST['as']);
+		$crossorigin =sanitize_text_field ($_POST['crossorigin']);
+		$href = sanitize_text_field ($_POST['href']);         
+		$date = date("y-m-d");
+		
+		if( "As" == $as || "Crossorigin" == $crossorigin ){
+			$as = "";
+			$crossorigin = "";
+		}
+
+		$a = $wpdb->insert($table_name, array(				
+			'rel' => $rel,
+			"as" => $as,  
+			"crossorigin" => $crossorigin,
+			"href" =>$href,  
+			"date" =>$date, 
+			"status" => 1,        															
+		));
+
+		$final_data = array( 
+			'rel' =>$rel,
+			'as' =>$as,
+			'crossorigin' =>$crossorigin,
+			'href' =>$href,
+			'date' =>$date,
+			'status' => 1,
+		);
+		       
+		wp_send_json_success($final_data);
+		wp_die();
+		
+	}
+
+	function resource_hints_callback(){
+
+		$datalink = admin_url('admin-ajax.php');
+		$a = plugins_url('/',__FILE__ )."Unchecked.php";
+		$b = plugins_url('/',__FILE__ )."checked.php";
+		
+	?>
+
+		<div class="wrap">
+
+			<form method="post" class="resource_hints_form" id="resource_hints_form_id" data-url="<?php echo esc_attr( $datalink);  ?>">
+				<input type="hidden" id="u" data-url="<?php echo esc_attr( $a);  ?>">
+				<input type="hidden" id="c" data-url="<?php echo esc_attr( $b);  ?>">
+
+				<div class="form-row align-items-center">
+
+					<section class="option_section">
+
+						<div class="resource_hints_select">
+							<select  id="rel" name="rel" class="resource_hints_selected">
+								<option selected> <?php _e( 'Rel' ); ?></option>
+								<option value="dns-prefetch"> <?php _e( 'dns-prefetch' ); ?></option>
+								<option value="preconnect"> <?php _e( 'preconnect' ); ?></option>
+								<option value="prefetch"> <?php _e( 'prefetch' ); ?></option>
+								<option value="prerender"><?php _e( 'prerender' ); ?></option>
+							</select>
+						</div>
+
+						<div class="resource_hints_select" id="as">
+							<select name="as" class="resource_hints_selected">
+								<option selected><?php _e( 'As' ); ?> </option>
+								<option value="style"> <?php _e( 'style' ); ?></option>
+								<option value="script"> <?php _e( 'script' ); ?> </option>
+								<option value="image"> <?php _e( 'image' ); ?> </option>
+							</select>
+						</div>
+
+						<div  class="resource_hints_select" id="crossorigin" >
+							<select name="crossorigin"  class="resource_hints_selected">
+								<option selected><?php _e( 'Crossorigin' ); ?></option>
+								<option value="true"><?php _e( 'true' ); ?></option>
+								<option value="false"><?php _e( 'false' ); ?> </option>
+							</select>
+						</div>
+						
+					</section>    
+
+					<section class="input_section">
+						<div class="col-auto"  style="width: 50%;">
+							<input type="text" class="resource_hints_form_input"" name="href" id="href" placeholder="Enter The Link">
+						</div>
+
+						<div class="col-auto">
+							<input type="submit" class="resource_hints_form_submit" name="submit" value="Submit">
+						</div>
+					</section>
+				
+					<div class="resource-hints-table-section">
+
+						<table class="resource-hints-table">
+							<thead class="resource-hints-table-head">
+								<tr>
+									<th scope="col"><?php _e( 'Status' ); ?></th>                         
+									<th scope="col"><?php _e( 'Rel' ); ?></th>
+									<th scope="col"><?php _e( 'As' ); ?></th>
+									<th scope="col"><?php _e( 'Crossorigin' ); ?></th>
+									<th scope="col"><?php _e( 'Href' ); ?></th>
+									<th scope="col"><?php _e( 'Date' ); ?></th>
+								</tr>
+							</thead>
+							<tbody class="resource-hints-table-body" id="table_data">
+
+								<?php  
+									global $wpdb;     
+									$table_name = $wpdb->prefix . 'resource_hints_table';      
+									$result = $wpdb->get_results("SELECT * FROM $table_name ");               
+									foreach( $result as $value ){
+										$id = $value->id;                            
+										$rel = $value->rel;
+										$as = $value->as;
+										$crossorigin = $value->crossorigin;
+										$href = $value->href;
+										$date = $value->date;                                                                
+										$status = $value->status; 
+																							
+								?>
+								<tr>     
+									<td>
+										
+										<label class="resource-hints-switch">
+											<input type="checkbox" class="checkbox" name="checkbox" id="check_all" 
+											value="<?php echo $id; ?>"
+											<?php echo ( isset( $status ) && ( 1 == $status ) ) ? ' checked="checked"' : ''; ?>>
+											<div class="resource-hints-slider"></div>
+										</label>    
+									</td>                                        
+									<td><?php echo $rel; ?></td>
+									<td><?php echo $as; ?></td>
+									<td><?php echo $crossorigin; ?></td>
+									<td><?php echo $href; ?></td>
+									<td><?php echo $date; ?></td>
+								</tr>
+								<?php } ?>                   
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<input type="hidden" name="action" value="resource_hints_form">
+			</form>
+
+		</div>										 
+
+	<?php
 	}
 
 }

@@ -156,7 +156,12 @@ class Resource_Hints {
 
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_styles' );
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_scripts' );
+		
+		$this->loader->add_action( 'admin_menu', $plugin_admin, 'resource_hints_master_admin_menu_page' );
+		
 
+		$this->loader->add_action( 'wp_ajax_resource_hints_form', $plugin_admin ,'resource_hints_form' );
+		$this->loader->add_action( 'wp_ajax_nopriv_resource_hints_form', $plugin_admin ,'resource_hints_form' );
 	}
 
 	/**

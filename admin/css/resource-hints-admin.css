@@ -2,3 +2,238 @@
  * All of the CSS for your admin-specific functionality should be
  * included in this file.
  */
+.option_section {
+  display: flex;
+    
+  }
+.input_section {
+    display: flex;
+    position: relative;
+    top: 20px;
+    left: 100px;
+  }  
+  
+  
+/* input submit button start */
+  
+  .resource_hints_form {
+    top: 50px;
+    position: relative;	
+    /* left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    width: 80%; */
+  }
+  .resource_hints_form .resource_hints_form_input {
+    flex: 1 1 300px;
+    margin: 10px;
+    border: none;
+    padding: 20px;
+    border-radius: 10px;
+    background-color: #E6E6E6;
+    outline: 3px solid transparent;
+    transition: outline .2s, flex-basis .2s;
+    width: 100%;
+  }
+  .resource_hints_form .resource_hints_form_input:nth-child {
+    flex: 3 1 300px;
+  }
+  .resource_hints_form .resource_hints_form_input:hover,
+  .resource_hints_form .resource_hints_form_input:focus {
+      outline: 3px solid #708DFD;
+  }
+  .resource_hints_form .resource_hints_form_submit {
+    position: relative;
+    top: 2px;
+    width: 150px;
+    left: 50px;
+    flex: 1 1 100px;
+    margin: 10px;
+    cursor: pointer;
+    border: none;
+    padding: 20px;
+    border-radius: 10px;
+    background-color: #708DFD;
+    color: #FFFFFF;
+    box-shadow: 0 12px 7px -5px rgba(0,0,0,0.35);
+    transition: box-shadow .2s, top .2s, background-color .2s, flex-basis .2s;
+    
+  }
+  .resource_hints_form .resource_hints_form_submit:hover,
+  .resource_hints_form .resource_hints_form_submit:focus {
+    box-shadow: 0 0 0 0 rgba(0,0,0,0.35);
+    top: 0;
+  }
+  .resource_hints_form .resource_hints_form_submit:focus {
+    background-color: #4A65CE;
+    outline: 0;
+  }
+  
+  
+/* selction option dropdown start*/
+       
+  .resource_hints_selected {
+    /* Reset Select */
+    appearance: none;
+    outline: 0;
+    border: 0;
+    box-shadow: none;
+    /* Personalize */
+    flex: 1;
+    padding: 0 1em;
+    color: #fff !important;
+    background-color: #2c3e50 !important;
+    background-image: none;
+    cursor: pointer;
+   }
+    
+  /* Custom Select wrapper */
+  .resource_hints_select {
+    position: relative;
+    display: flex;
+    width: 25em;
+    height: 3em;
+    border-radius: .25em;
+    overflow: hidden;
+    padding-left: 20px;
+  }
+  /* Arrow */
+  .resource_hints_select::after {
+    content: '\25BC';
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 1em;
+    background-color: #34495e;
+    transition: .25s all ease;
+    pointer-events: none;
+  }
+  /* Transition */
+  .resource_hints_select:hover::after {
+    color: #f39c12;
+  }
+  
+  /* table css start */
+  .resource-hints-table-section{
+    margin: 0;
+    background: linear-gradient(45deg, #49a09d, #5f2c82);
+    font-family: sans-serif;
+    font-weight: 100;
+    position: relative;
+    top: 50px;
+  }
+  
+  .resource-hints-table {
+    width: 100%;
+    border-collapse: collapse;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    
+  }
+  
+  .resource-hints-table th,td {
+    padding: 11px;
+    background-color: rgba(255,255,255,0.2);
+    color: #fff;
+  }
+  
+  .resource-hints-table th {
+     text-align: left;
+  }
+  
+ .resource-hints-table-head th {
+    background-color: #55608f;
+  }
+  
+  .resource-hints-table-body tr:hover {
+    background-color: rgba(255,255,255,0.3);
+  }
+  .resource-hints-table td {
+    position: relative;
+  }
+  .resource-hints-table td:hover::brfore{
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -9999px;
+    bottom: -9999px;
+    background-color: rgba(255,255,255,0.2);
+    z-index: -1;
+  }
+  
+  
+/* check box on off start */
+  
+  .resource-hints-switch {
+    position: relative;
+    display: inline-block;
+    width: 90px;
+    height: 34px;
+  }
+    
+  .resource-hints-switch input {
+    display:none;
+  }
+    
+  .resource-hints-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #FF9F82;
+    -webkit-transition: .4s;
+    transition: .4s;
+    border-radius: 34px;
+  }
+    
+  .resource-hints-slider:before {
+    position: absolute;
+    content: "";
+    height: 26px;
+    width: 26px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    -webkit-transition: .4s;
+    transition: .4s;
+    border-radius: 50%;
+  }
+    
+  input:checked + .resource-hints-slider {
+    background-color: #6CE4F8;
+  }
+    
+  input:focus + .resource-hints-slider {
+    box-shadow: 0 0 1px #2196F3;
+  }
+    
+  input:checked + .resource-hints-slider:before {
+    -webkit-transform: translateX(26px);
+    -ms-transform: translateX(26px);
+    transform: translateX(55px);
+  }
+    
+  /*------ ADDED CSS ---------*/
+  .resource-hints-slider:after {
+    content:'OFF';
+    color: white;
+    display: block;
+    position: absolute;
+    transform: translate(-50%,-50%);
+    top: 50%;
+    left: 50%;
+    font-size: 10px;
+    font-family: Verdana, sans-serif;
+  }
+    
+  input:checked + .resource-hints-slider:after{  
+    content:'ON';
+  }
+    
+  /*--------- END --------*/
+ 
