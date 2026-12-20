@@ -203,4 +203,18 @@ class Test_Resource_Hints_Public extends WP_UnitTestCase {
 			apply_filters( 'wp_preload_resources', array() )
 		);
 	}
+
+	public function test_existing_prerender_hint_still_prints() {
+		Resource_Hints_Repository::add(
+			array(
+				'rel'  => 'prerender',
+				'href' => 'https://example.com/next/',
+			)
+		);
+
+		$this->assertSame(
+			array( array( 'href' => 'https://example.com/next/' ) ),
+			apply_filters( 'wp_resource_hints', array(), 'prerender' )
+		);
+	}
 }

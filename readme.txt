@@ -48,9 +48,11 @@ The plugin stores all hints in one option. It adds no database table and runs no
 
 Fonts and other files loaded in CORS mode use a separate connection. For those origins, choose `anonymous`. For example, a preconnect to `https://fonts.gstatic.com` needs `crossorigin` set to `anonymous`.
 
-= Should I use the prerender option? =
+= Why can I not add a prerender hint? =
 
-No. Browsers no longer do a full prerender for `<link rel="prerender">`. Since WordPress 6.8, core includes Speculative Loading, which prefetches or prerenders the next page with the Speculation Rules API.
+Browsers no longer do a full prerender for `<link rel="prerender">`, so the plugin no longer offers it. Since WordPress 6.8, core includes Speculative Loading, which prefetches or prerenders the next page with the Speculation Rules API.
+
+If your site already has prerender hints, they still print, and the admin screen marks them as deprecated. Delete them when you no longer need them.
 
 = Does the plugin add hints on every page? =
 
@@ -74,6 +76,7 @@ The plugin deletes its option and its version option. It also drops the database
 * Enhancement: Store hints in an option instead of a custom table. Existing hints move over automatically.
 * Enhancement: Delete hints from the admin screen.
 * Enhancement: Add preload hints through the core `wp_preload_resources` filter.
+* Deprecation: Remove the prerender option. Existing prerender hints still print, and the admin screen marks them as deprecated.
 * Enhancement: Load admin files only on the plugin screen, and no files on the front end.
 * Enhancement: Make all strings translatable.
 * Enhancement: Clean up all plugin data on uninstall.
