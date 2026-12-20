@@ -91,4 +91,49 @@ class Test_Resource_Hints_Repository extends WP_UnitTestCase {
 
 		$this->assertSame( array(), Resource_Hints_Repository::all() );
 	}
+
+	/**
+	 * Adds preconnect hints.
+	 *
+	 * @param string $load_on The page type.
+	 * @param int    $count   How many hints to add.
+	 * @param bool   $enabled Whether the hints are switched on.
+	 */
+	private function add_preconnects( $load_on, $count, $enabled = true ) {
+		for ( $i = 0; $i < $count; $i++ ) {
+			Resource_Hints_Repository::add(
+				array(
+					'rel'     => 'preconnect',
+					'href'    => "https://{$load_on}-{$i}.example.com",
+					'load_on' => $load_on,
+					'enabled' => $enabled,
+				)
+			);
+		}
+	}
+
+	public function test_max_preconnects_counts_all_pages_plus_one_page_type() {
+		$this->add_preconnects( 'all', 2 );
+		$this->add_preconnects( 'front_page', 3 );
+		$this->add_preconnects( 'single', 1 );
+
+		$this->assertSame( 5, Resource_Hints_Repository::max_preconnects_per_page() );
+	}
+
+	public function test_max_preconnects_ignores_other_hints_and_disabled_hints() {
+		$this->add_preconnects( 'all', 2 );
+		$this->add_preconnects( 'all', 3, false );
+		Resource_Hints_Repository::add(
+			array(
+				'rel'  => 'dns-prefetch',
+				'href' => 'https://dns.example.com',
+			)
+		);
+
+		$this->assertSame( 2, Resource_Hints_Repository::max_preconnects_per_page() );
+	}
+
+	public function test_max_preconnects_is_zero_without_hints() {
+		$this->assertSame( 0, Resource_Hints_Repository::max_preconnects_per_page() );
+	}
 }
