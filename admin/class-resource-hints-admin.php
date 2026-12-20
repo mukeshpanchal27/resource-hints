@@ -134,7 +134,16 @@ class Resource_Hints_Admin {
     }
 
 	function resource_hints_form(){
-			
+
+		check_ajax_referer( 'resource_hints_form', 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error(
+				array( 'message' => __( 'You are not allowed to add resource hints.', 'resource-hints' ) ),
+				403
+			);
+		}
+
 		global $wpdb; 
 		$table_name = $wpdb->prefix . 'resource_hints_table';  
 		$rel = sanitize_text_field ($_POST['rel']);        
@@ -184,6 +193,7 @@ class Resource_Hints_Admin {
 			<form method="post" class="resource_hints_form" id="resource_hints_form_id" data-url="<?php echo esc_attr( $datalink);  ?>">
 				<input type="hidden" id="u" data-url="<?php echo esc_attr( $a);  ?>">
 				<input type="hidden" id="c" data-url="<?php echo esc_attr( $b);  ?>">
+				<?php wp_nonce_field( 'resource_hints_form', 'resource_hints_nonce' ); ?>
 
 				<div class="form-row align-items-center">
 
