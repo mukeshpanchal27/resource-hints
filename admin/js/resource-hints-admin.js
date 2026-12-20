@@ -106,6 +106,7 @@
 					crossorigin : resource_hints_form_id.querySelector('[ name="crossorigin"]').value,
 					href: resource_hints_form_id.querySelector('[ name="href"]').value,
 					action : 'resource_hints_form',
+					nonce : resource_hints_form_id.querySelector('[ name="resource_hints_nonce"]').value,
 				},
 				success: function (data) {                    
 					var html = '<tr>';
