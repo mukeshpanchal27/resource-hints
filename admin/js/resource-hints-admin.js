@@ -88,10 +88,20 @@
 					action : 'resource_hints_form',
 					nonce : resource_hints_form_id.querySelector('[ name="resource_hints_nonce"]').value,
 				},
+				error: function (xhr) {
+					var message = xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message
+						? xhr.responseJSON.data.message
+						: 'The resource hint could not be saved.';
+					var notice = resource_hints_form_id.querySelector('.resource-hints-error');
+					notice.querySelector('p').textContent = message;
+					notice.hidden = false;
+				},
 				success: function (response) {
 					if ( ! response.success ) {
 						return;
 					}
+
+					resource_hints_form_id.querySelector('.resource-hints-error').hidden = true;
 
 					var hint = response.data;
 					var row = document.createElement('tr');
