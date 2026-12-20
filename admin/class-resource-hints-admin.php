@@ -166,6 +166,13 @@ class Resource_Hints_Admin {
 			"status" => 1,        															
 		));
 
+		if ( false === $a ) {
+			wp_send_json_error(
+				array( 'message' => __( 'The resource hint could not be saved.', 'resource-hints' ) ),
+				500
+			);
+		}
+
 		$final_data = array( 
 			'rel' =>$rel,
 			'as' =>$as,
