@@ -51,8 +51,6 @@ class Resource_Hints_Admin {
 
 		$this->plugin_name = $plugin_name;
 		$this->version = $version;
-		
-		add_action('wp_head',[$this,'resource_hints_master_header_link']);
 	}
 
 	/**
@@ -114,39 +112,6 @@ class Resource_Hints_Admin {
 	}
 
 	
-    public function resource_hints_master_header_link(){
-        
-		global $wpdb;                        
-		$table_name = $wpdb->prefix . 'resource_hints_table';    
-        $result = $wpdb->get_results("SELECT * FROM $table_name ");               
-        foreach( $result as $value ){                                      
-            $rel = $value->rel;
-            $as = $value->as;
-            $crossorigin = $value->crossorigin;
-            $href = $value->href;
-            $status = isset( $value->status ) ? $value->status : false ;
-            
-            if ( ! $status ) {
-                continue;
-            }
-
-            $link = '<link rel="' . esc_attr( $rel ) . '" href="' . esc_url( $href ) . '"';
-
-            // Only prefetch hints use the as attribute.
-            if ( 'prefetch' === $rel && '' !== $as ) {
-                $link .= ' as="' . esc_attr( $as ) . '"';
-            }
-
-            // An empty crossorigin attribute means anonymous, so print it only when it has a value.
-            if ( in_array( $rel, array( 'preconnect', 'prefetch' ), true ) && in_array( $crossorigin, array( 'anonymous', 'use-credentials' ), true ) ) {
-                $link .= ' crossorigin="' . esc_attr( $crossorigin ) . '"';
-            }
-
-            echo $link . ">\n";
-            
-        }
-    }
-
 	/**
 	 * Hint types the admin form accepts.
 	 *
