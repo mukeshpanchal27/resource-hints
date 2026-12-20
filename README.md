@@ -53,3 +53,15 @@ composer format   # fix the problems that can be fixed automatically
 ```
 
 GitHub Actions runs `composer lint` on every pull request.
+
+## Tests
+
+The PHPUnit tests run in the `wp-env` tests site, which includes the WordPress test library.
+
+```sh
+composer install
+wp-env start
+composer test
+```
+
+GitHub Actions runs the tests on every pull request.
