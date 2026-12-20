@@ -124,7 +124,7 @@ class Resource_Hints_Admin {
 	 * @since 1.1.0
 	 * @var string[]
 	 */
-	const ALLOWED_RELS = array( 'dns-prefetch', 'preconnect', 'prefetch', 'prerender' );
+	const ALLOWED_RELS = array( 'dns-prefetch', 'preconnect', 'prefetch', 'preload', 'prerender' );
 
 	/**
 	 * Values the admin form accepts for the as attribute of a prefetch hint.
@@ -133,6 +133,14 @@ class Resource_Hints_Admin {
 	 * @var string[]
 	 */
 	const ALLOWED_AS = array( 'style', 'script', 'image' );
+
+	/**
+	 * Values the admin form accepts for the as attribute of a preload hint.
+	 *
+	 * @since 1.2.0
+	 * @var string[]
+	 */
+	const ALLOWED_PRELOAD_AS = array( 'font', 'image', 'script', 'style', 'fetch' );
 
 	/**
 	 * Values the admin form accepts for the crossorigin attribute.
@@ -166,6 +174,8 @@ class Resource_Hints_Admin {
 		$as          = isset( $_POST['as'] ) ? sanitize_key( wp_unslash( $_POST['as'] ) ) : '';
 		$crossorigin = isset( $_POST['crossorigin'] ) ? sanitize_key( wp_unslash( $_POST['crossorigin'] ) ) : '';
 		$href        = isset( $_POST['href'] ) ? esc_url_raw( sanitize_text_field( wp_unslash( $_POST['href'] ) ), array( 'http', 'https' ) ) : '';
+		$type        = isset( $_POST['type'] ) ? strtolower( sanitize_text_field( wp_unslash( $_POST['type'] ) ) ) : '';
+		$media       = isset( $_POST['media'] ) ? sanitize_text_field( wp_unslash( $_POST['media'] ) ) : '';
 
 		if ( ! in_array( $rel, self::ALLOWED_RELS, true ) ) {
 			$this->send_validation_error( __( 'Choose a hint type.', 'resource-hints' ) );
@@ -175,18 +185,35 @@ class Resource_Hints_Admin {
 			$this->send_validation_error( __( 'Enter a full URL that starts with http:// or https://.', 'resource-hints' ) );
 		}
 
-		// Only prefetch hints use the as attribute.
-		if ( 'prefetch' !== $rel ) {
+		// Only prefetch and preload hints use the as attribute. Preload requires it.
+		if ( 'preload' === $rel ) {
+			if ( ! in_array( $as, self::ALLOWED_PRELOAD_AS, true ) ) {
+				$this->send_validation_error( __( 'A preload hint needs an "as" value: font, image, script, style or fetch.', 'resource-hints' ) );
+			}
+		} elseif ( 'prefetch' !== $rel ) {
 			$as = '';
 		} elseif ( '' !== $as && ! in_array( $as, self::ALLOWED_AS, true ) ) {
 			$this->send_validation_error( __( 'Choose a valid "as" value.', 'resource-hints' ) );
 		}
 
-		// Only preconnect and prefetch hints use the crossorigin attribute.
-		if ( ! in_array( $rel, array( 'preconnect', 'prefetch' ), true ) ) {
+		// Only preconnect, prefetch and preload hints use the crossorigin attribute.
+		if ( ! in_array( $rel, array( 'preconnect', 'prefetch', 'preload' ), true ) ) {
 			$crossorigin = '';
 		} elseif ( ! in_array( $crossorigin, self::ALLOWED_CROSSORIGIN, true ) ) {
 			$this->send_validation_error( __( 'Choose a valid crossorigin value.', 'resource-hints' ) );
+		}
+
+		// Browsers fetch fonts in CORS mode, so a font preload without crossorigin is never used.
+		if ( 'preload' === $rel && 'font' === $as && '' === $crossorigin ) {
+			$crossorigin = 'anonymous';
+		}
+
+		// Only preload hints use the type and media attributes.
+		if ( 'preload' !== $rel ) {
+			$type  = '';
+			$media = '';
+		} elseif ( '' !== $type && ! preg_match( '#^[a-z0-9.+-]+/[a-z0-9.+-]+$#', $type ) ) {
+			$this->send_validation_error( __( 'Enter a valid MIME type, such as font/woff2, or leave it empty.', 'resource-hints' ) );
 		}
 
 		$hint = Resource_Hints_Repository::add(
@@ -195,6 +222,8 @@ class Resource_Hints_Admin {
 				'as'          => $as,
 				'crossorigin' => $crossorigin,
 				'href'        => $href,
+				'type'        => $type,
+				'media'       => $media,
 			)
 		);
 
@@ -322,6 +351,7 @@ class Resource_Hints_Admin {
 								<option value="dns-prefetch">dns-prefetch</option>
 								<option value="preconnect">preconnect</option>
 								<option value="prefetch">prefetch</option>
+								<option value="preload">preload</option>
 								<option value="prerender">prerender</option>
 							</select>
 						</div>
@@ -332,6 +362,8 @@ class Resource_Hints_Admin {
 								<option value="style">style</option>
 								<option value="script">script</option>
 								<option value="image">image</option>
+								<option value="font" data-preload-only="1">font</option>
+								<option value="fetch" data-preload-only="1">fetch</option>
 							</select>
 						</div>
 
@@ -341,6 +373,11 @@ class Resource_Hints_Admin {
 								<option value="anonymous">anonymous</option>
 								<option value="use-credentials">use-credentials</option>
 							</select>
+						</div>
+
+						<div class="resource_hints_select" id="preload-fields">
+							<input type="text" name="type" class="resource_hints_form_input" placeholder="<?php esc_attr_e( 'MIME type, such as font/woff2 (optional)', 'resource-hints' ); ?>" aria-label="<?php esc_attr_e( 'MIME type', 'resource-hints' ); ?>">
+							<input type="text" name="media" class="resource_hints_form_input" placeholder="<?php esc_attr_e( 'Media query (optional)', 'resource-hints' ); ?>" aria-label="<?php esc_attr_e( 'Media query', 'resource-hints' ); ?>">
 						</div>
 						
 					</section>    
@@ -361,10 +398,12 @@ class Resource_Hints_Admin {
 							<thead class="resource-hints-table-head">
 								<tr>
 									<th scope="col"><?php esc_html_e( 'Status', 'resource-hints' ); ?></th>                         
-									<th scope="col"><?php esc_html_e( 'Type', 'resource-hints' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Hint', 'resource-hints' ); ?></th>
 									<th scope="col"><?php esc_html_e( 'As', 'resource-hints' ); ?></th>
 									<th scope="col"><?php esc_html_e( 'Crossorigin', 'resource-hints' ); ?></th>
 									<th scope="col"><?php esc_html_e( 'URL', 'resource-hints' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'MIME type', 'resource-hints' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Media', 'resource-hints' ); ?></th>
 									<th scope="col"><?php esc_html_e( 'Date', 'resource-hints' ); ?></th>
 									<th scope="col"><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'resource-hints' ); ?></span></th>
 								</tr>
@@ -386,6 +425,8 @@ class Resource_Hints_Admin {
 									<td><?php echo esc_html( $hint['as'] ); ?></td>
 									<td><?php echo esc_html( $hint['crossorigin'] ); ?></td>
 									<td><?php echo esc_html( $hint['href'] ); ?></td>
+									<td><?php echo esc_html( $hint['type'] ); ?></td>
+									<td><?php echo esc_html( $hint['media'] ); ?></td>
 									<td><?php echo esc_html( $hint['created'] ); ?></td>
 									<td>
 										<button type="button" class="button-link button-link-delete resource-hints-delete" data-id="<?php echo esc_attr( $hint['id'] ); ?>">

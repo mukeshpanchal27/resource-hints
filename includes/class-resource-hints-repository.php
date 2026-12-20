@@ -17,7 +17,9 @@
  * - rel         (string) Relation type, such as preconnect.
  * - href        (string) URL.
  * - crossorigin (string) Empty, anonymous or use-credentials.
- * - as          (string) Empty, or the as value of a prefetch hint.
+ * - as          (string) Empty, or the as value of a prefetch or preload hint.
+ * - type        (string) Empty, or the MIME type of a preload hint.
+ * - media       (string) Empty, or the media query of a preload hint.
  * - enabled     (bool)   Whether the hint is printed.
  * - created     (string) Date and time in the MySQL format, in the site time zone.
  *
@@ -196,6 +198,8 @@ class Resource_Hints_Repository {
 			'href'        => isset( $hint['href'] ) ? (string) $hint['href'] : '',
 			'crossorigin' => isset( $hint['crossorigin'] ) ? (string) $hint['crossorigin'] : '',
 			'as'          => isset( $hint['as'] ) ? (string) $hint['as'] : '',
+			'type'        => isset( $hint['type'] ) ? (string) $hint['type'] : '',
+			'media'       => isset( $hint['media'] ) ? (string) $hint['media'] : '',
 			'enabled'     => ! empty( $hint['enabled'] ),
 			'created'     => isset( $hint['created'] ) ? (string) $hint['created'] : '',
 		);

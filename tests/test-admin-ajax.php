@@ -232,4 +232,63 @@ class Test_Resource_Hints_Admin_Ajax extends WP_Ajax_UnitTestCase {
 		$this->assertFalse( $response['success'] );
 		$this->assertNotNull( Resource_Hints_Repository::get( $hint['id'] ) );
 	}
+
+	public function test_save_rejects_a_preload_without_as() {
+		$response = $this->request(
+			'resource_hints_form',
+			array(
+				'rel'  => 'preload',
+				'href' => 'https://example.com/app.js',
+			)
+		);
+
+		$this->assertFalse( $response['success'] );
+		$this->assertStringContainsString( 'A preload hint needs an "as" value', $response['data']['message'] );
+	}
+
+	public function test_save_sets_anonymous_crossorigin_on_a_font_preload() {
+		$response = $this->request(
+			'resource_hints_form',
+			array(
+				'rel'  => 'preload',
+				'href' => 'https://example.com/font.woff2',
+				'as'   => 'font',
+				'type' => 'font/woff2',
+			)
+		);
+
+		$this->assertTrue( $response['success'] );
+		$this->assertSame( 'anonymous', $response['data']['crossorigin'] );
+		$this->assertSame( 'font/woff2', $response['data']['type'] );
+	}
+
+	public function test_save_rejects_an_invalid_mime_type() {
+		$response = $this->request(
+			'resource_hints_form',
+			array(
+				'rel'  => 'preload',
+				'href' => 'https://example.com/font.woff2',
+				'as'   => 'font',
+				'type' => 'not a type',
+			)
+		);
+
+		$this->assertFalse( $response['success'] );
+	}
+
+	public function test_save_clears_type_and_media_on_other_hints() {
+		$response = $this->request(
+			'resource_hints_form',
+			array(
+				'rel'   => 'preconnect',
+				'href'  => 'https://example.com',
+				'type'  => 'font/woff2',
+				'media' => 'print',
+			)
+		);
+
+		$this->assertTrue( $response['success'] );
+		$this->assertSame( '', $response['data']['type'] );
+		$this->assertSame( '', $response['data']['media'] );
+	}
 }
