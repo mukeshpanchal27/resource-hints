@@ -1,0 +1,23 @@
+# Files and folders that wp dist-archive leaves out of the plugin zip.
+# Keep this list in step with the development files in the repository.
+/.git
+/.github
+/.distignore
+/.gitignore
+/.nvmrc
+/.wp-env.json
+/.wp-env.override.json
+/.phpunit.result.cache
+/_typos.toml
+/bin
+/node_modules
+/tests
+/tools
+/vendor
+/composer.json
+/composer.lock
+/package.json
+/package-lock.json
+/phpcs.xml.dist
+/phpunit.xml.dist
+/README.md

@@ -1,0 +1,45 @@
+name: Plugin Check
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  plugin-check:
+    name: Plugin Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: wp-cli
+
+      - name: Install the dist-archive command
+        run: wp package install wp-cli/dist-archive-command:@stable
+
+      # Build the zip the same way a release would, so Plugin Check sees only the
+      # files listed for release, not the ones in .distignore.
+      - name: Build the plugin zip
+        run: |
+          wp dist-archive . ./resource-hints.zip
+          mkdir build
+          unzip -q resource-hints.zip -d build
+
+      # The action writes its own .wp-env.json in the workspace root. Remove the
+      # development configuration first, so its plugin mapping, must-use plugin
+      # and lifecycle script do not mix with the action's environment.
+      - name: Remove the development wp-env configuration
+        run: rm -f .wp-env.json .wp-env.override.json
+
+      - name: Run Plugin Check
+        uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: ./build/resource-hints
