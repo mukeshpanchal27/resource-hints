@@ -15,8 +15,10 @@
  * @wordpress-plugin
  * Plugin Name:       Resource Hints
  * Plugin URI:        https://mukeshpanchal.com
- * Description:       This is a short description of what the plugin does. It's displayed in the WordPress admin area.
+ * Description:       Add dns-prefetch, preconnect and prefetch resource hints to your site from an admin screen.
  * Version:           1.0.0
+ * Requires at least: 6.1
+ * Requires PHP:      7.4
  * Author:            Mukesh Panchal
  * Author URI:        https://mukeshpanchal.com
  * License:           GPL-2.0+

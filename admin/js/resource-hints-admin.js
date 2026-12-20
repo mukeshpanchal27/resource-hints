@@ -43,7 +43,7 @@
 		$(document).on('click', '.resource-hints-table .resource-hints-delete', function() {
 			var button = this;
 
-			if ( ! window.confirm( 'Delete this resource hint?' ) ) {
+			if ( ! window.confirm( resourceHintsAdmin.i18n.confirmDelete ) ) {
 				return;
 			}
 
@@ -57,7 +57,7 @@
 				$(button).closest('tr').remove();
 			}).fail(function() {
 				button.disabled = false;
-				window.alert('The resource hint could not be deleted.');
+				window.alert( resourceHintsAdmin.i18n.deleteFailed );
 			});
 		});
 	});
@@ -86,7 +86,7 @@
 				error: function (xhr) {
 					var message = xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message
 						? xhr.responseJSON.data.message
-						: 'The resource hint could not be saved.';
+						: resourceHintsAdmin.i18n.saveFailed;
 					var notice = resource_hints_form_id.querySelector('.resource-hints-error');
 					notice.querySelector('p').textContent = message;
 					notice.hidden = false;
@@ -131,7 +131,7 @@
 					del.type = 'button';
 					del.className = 'button-link button-link-delete resource-hints-delete';
 					del.dataset.id = hint.id;
-					del.textContent = 'Delete';
+					del.textContent = resourceHintsAdmin.i18n.delete;
 					actions.appendChild(del);
 					row.appendChild(actions);
 
