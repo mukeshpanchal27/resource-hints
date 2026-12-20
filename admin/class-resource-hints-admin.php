@@ -183,26 +183,21 @@ class Resource_Hints_Admin {
 			$this->send_validation_error( __( 'Choose a valid crossorigin value.', 'resource-hints' ) );
 		}
 
-		global $wpdb;
-		$hint = array(
-			'rel'         => $rel,
-			'as'          => $as,
-			'crossorigin' => $crossorigin,
-			'href'        => $href,
-			'date'        => current_time( 'mysql' ),
-			'status'      => 1,
+		$hint = Resource_Hints_Repository::add(
+			array(
+				'rel'         => $rel,
+				'as'          => $as,
+				'crossorigin' => $crossorigin,
+				'href'        => $href,
+			)
 		);
 
-		$inserted = $wpdb->insert( $wpdb->prefix . 'resource_hints_table', $hint );
-
-		if ( false === $inserted ) {
+		if ( false === $hint ) {
 			wp_send_json_error(
 				array( 'message' => __( 'The resource hint could not be saved.', 'resource-hints' ) ),
 				500
 			);
 		}
-
-		$hint['id'] = $wpdb->insert_id;
 
 		wp_send_json_success( $hint );
 	}
@@ -235,38 +230,26 @@ class Resource_Hints_Admin {
 			);
 		}
 
-		$id     = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
-		$status = ! empty( $_POST['status'] ) ? 1 : 0;
+		$id      = isset( $_POST['id'] ) ? sanitize_key( wp_unslash( $_POST['id'] ) ) : '';
+		$enabled = ! empty( $_POST['status'] );
 
-		if ( ! $id ) {
+		if ( '' === $id || null === Resource_Hints_Repository::get( $id ) ) {
 			wp_send_json_error(
 				array( 'message' => __( 'Invalid resource hint.', 'resource-hints' ) ),
 				400
 			);
 		}
 
-		global $wpdb;
-		$updated = $wpdb->update(
-			$wpdb->prefix . 'resource_hints_table',
-			array( 'status' => $status ),
-			array( 'id' => $id ),
-			array( '%d' ),
-			array( '%d' )
-		);
+		$hint = Resource_Hints_Repository::update( $id, array( 'enabled' => $enabled ) );
 
-		if ( false === $updated ) {
+		if ( false === $hint ) {
 			wp_send_json_error(
 				array( 'message' => __( 'The resource hint could not be updated.', 'resource-hints' ) ),
 				500
 			);
 		}
 
-		wp_send_json_success(
-			array(
-				'id'     => $id,
-				'status' => $status,
-			)
-		);
+		wp_send_json_success( $hint );
 	}
 
 	function resource_hints_callback(){
@@ -339,37 +322,24 @@ class Resource_Hints_Admin {
 							</thead>
 							<tbody class="resource-hints-table-body" id="table_data">
 
-								<?php  
-									global $wpdb;     
-									$table_name = $wpdb->prefix . 'resource_hints_table';      
-									$result = $wpdb->get_results("SELECT * FROM $table_name ");               
-									foreach( $result as $value ){
-										$id = $value->id;                            
-										$rel = $value->rel;
-										$as = $value->as;
-										$crossorigin = $value->crossorigin;
-										$href = $value->href;
-										$date = $value->date;                                                                
-										$status = $value->status; 
-																							
-								?>
+								<?php foreach ( Resource_Hints_Repository::all() as $hint ) : ?>
 								<tr>     
 									<td>
 										
 										<label class="resource-hints-switch">
 											<input type="checkbox" class="checkbox" name="checkbox"
-											value="<?php echo esc_attr( $id ); ?>"
-											<?php echo ( isset( $status ) && ( 1 == $status ) ) ? ' checked="checked"' : ''; ?>>
+											value="<?php echo esc_attr( $hint['id'] ); ?>"
+											<?php checked( $hint['enabled'] ); ?>>
 											<div class="resource-hints-slider"></div>
 										</label>    
 									</td>                                        
-									<td><?php echo esc_html( $rel ); ?></td>
-									<td><?php echo esc_html( $as ); ?></td>
-									<td><?php echo esc_html( $crossorigin ); ?></td>
-									<td><?php echo esc_html( $href ); ?></td>
-									<td><?php echo esc_html( $date ); ?></td>
+									<td><?php echo esc_html( $hint['rel'] ); ?></td>
+									<td><?php echo esc_html( $hint['as'] ); ?></td>
+									<td><?php echo esc_html( $hint['crossorigin'] ); ?></td>
+									<td><?php echo esc_html( $hint['href'] ); ?></td>
+									<td><?php echo esc_html( $hint['created'] ); ?></td>
 								</tr>
-								<?php } ?>                   
+								<?php endforeach; ?>
 							</tbody>
 						</table>
 					</div>

@@ -124,7 +124,7 @@
 					row.appendChild(cell);
 
 					// Text cells. textContent never parses HTML.
-					['rel', 'as', 'crossorigin', 'href', 'date'].forEach(function(key) {
+					['rel', 'as', 'crossorigin', 'href', 'created'].forEach(function(key) {
 						var td = document.createElement('td');
 						td.textContent = hint[key];
 						row.appendChild(td);

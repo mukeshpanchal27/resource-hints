@@ -40,14 +40,6 @@ class Resource_Hints_Public {
 	 */
 	private $version;
 
-	/**
-	 * Active hints, loaded once per request.
-	 *
-	 * @since    1.1.0
-	 * @access   private
-	 * @var      object[]|null    $active_hints    Rows from the hints table, or null before the first load.
-	 */
-	private $active_hints = null;
 
 	/**
 	 * Initialize the class and set its properties.
@@ -121,43 +113,27 @@ class Resource_Hints_Public {
 	 * @return array The URLs with the saved hints added.
 	 */
 	public function filter_resource_hints( $urls, $relation_type ) {
-		foreach ( $this->get_active_hints() as $hint ) {
-			if ( $hint->rel !== $relation_type ) {
+		foreach ( Resource_Hints_Repository::active() as $hint ) {
+			if ( $hint['rel'] !== $relation_type ) {
 				continue;
 			}
 
-			$atts = array( 'href' => $hint->href );
+			$atts = array( 'href' => $hint['href'] );
 
 			// Only prefetch hints use the as attribute.
-			if ( 'prefetch' === $hint->rel && '' !== $hint->as ) {
-				$atts['as'] = $hint->as;
+			if ( 'prefetch' === $hint['rel'] && '' !== $hint['as'] ) {
+				$atts['as'] = $hint['as'];
 			}
 
 			// An empty crossorigin attribute means anonymous, so add it only when it has a value.
-			if ( in_array( $hint->rel, array( 'preconnect', 'prefetch' ), true ) && in_array( $hint->crossorigin, array( 'anonymous', 'use-credentials' ), true ) ) {
-				$atts['crossorigin'] = $hint->crossorigin;
+			if ( in_array( $hint['rel'], array( 'preconnect', 'prefetch' ), true ) && in_array( $hint['crossorigin'], array( 'anonymous', 'use-credentials' ), true ) ) {
+				$atts['crossorigin'] = $hint['crossorigin'];
 			}
 
 			$urls[] = $atts;
 		}
 
 		return $urls;
-	}
-
-	/**
-	 * Returns the hints that are switched on.
-	 *
-	 * @since 1.1.0
-	 * @return object[] Rows from the hints table.
-	 */
-	private function get_active_hints() {
-		if ( null === $this->active_hints ) {
-			global $wpdb;
-			$table_name         = $wpdb->prefix . 'resource_hints_table';
-			$this->active_hints = (array) $wpdb->get_results( "SELECT rel, `as`, crossorigin, href FROM `$table_name` WHERE status = '1'" );
-		}
-
-		return $this->active_hints;
 	}
 
 }

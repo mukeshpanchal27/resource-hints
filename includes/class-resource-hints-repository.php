@@ -1,0 +1,204 @@
+<?php
+
+/**
+ * Reads and writes the saved resource hints.
+ *
+ * @link       https://mukeshpanchal.com
+ * @since      1.2.0
+ *
+ * @package    Resource_Hints
+ * @subpackage Resource_Hints/includes
+ */
+
+/**
+ * Stores all hints as one array in an autoloaded option.
+ *
+ * Each hint is an array with these keys:
+ * - id          (string) Stable ID.
+ * - rel         (string) Relation type, such as preconnect.
+ * - href        (string) URL.
+ * - crossorigin (string) Empty, anonymous or use-credentials.
+ * - as          (string) Empty, or the as value of a prefetch hint.
+ * - enabled     (bool)   Whether the hint is printed.
+ * - created     (string) Date and time in the MySQL format, in the site time zone.
+ *
+ * @since      1.2.0
+ * @package    Resource_Hints
+ * @subpackage Resource_Hints/includes
+ */
+class Resource_Hints_Repository {
+
+	/**
+	 * Name of the option that stores the hints.
+	 *
+	 * @since 1.2.0
+	 * @var string
+	 */
+	const OPTION = 'resource_hints';
+
+	/**
+	 * Returns all hints, in the order they were added.
+	 *
+	 * @since 1.2.0
+	 * @return array[] The hints.
+	 */
+	public static function all() {
+		$hints = get_option( self::OPTION, array() );
+
+		if ( ! is_array( $hints ) ) {
+			return array();
+		}
+
+		return array_values( array_map( array( __CLASS__, 'normalize' ), $hints ) );
+	}
+
+	/**
+	 * Returns the hints that are switched on.
+	 *
+	 * @since 1.2.0
+	 * @return array[] The hints.
+	 */
+	public static function active() {
+		return array_values(
+			array_filter(
+				self::all(),
+				function ( $hint ) {
+					return $hint['enabled'];
+				}
+			)
+		);
+	}
+
+	/**
+	 * Returns one hint.
+	 *
+	 * @since 1.2.0
+	 * @param string $id The hint ID.
+	 * @return array|null The hint, or null when no hint has this ID.
+	 */
+	public static function get( $id ) {
+		foreach ( self::all() as $hint ) {
+			if ( $hint['id'] === $id ) {
+				return $hint;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Adds a hint.
+	 *
+	 * The caller must validate the values first.
+	 *
+	 * @since 1.2.0
+	 * @param array $data The hint values. id and created are filled in when missing.
+	 * @return array|false The saved hint, or false when saving failed.
+	 */
+	public static function add( array $data ) {
+		$defaults = array(
+			'id'      => wp_generate_uuid4(),
+			'enabled' => true,
+			'created' => current_time( 'mysql' ),
+		);
+		$hint     = self::normalize( array_merge( $defaults, $data ) );
+
+		$hints   = self::all();
+		$hints[] = $hint;
+
+		return self::save( $hints ) ? $hint : false;
+	}
+
+	/**
+	 * Changes the values of one hint.
+	 *
+	 * @since 1.2.0
+	 * @param string $id      The hint ID.
+	 * @param array  $changes The values to change. The id cannot change.
+	 * @return array|false The updated hint, or false when the hint does not exist or saving failed.
+	 */
+	public static function update( $id, array $changes ) {
+		unset( $changes['id'] );
+
+		$hints   = self::all();
+		$updated = false;
+
+		foreach ( $hints as $index => $hint ) {
+			if ( $hint['id'] === $id ) {
+				$hints[ $index ] = self::normalize( array_merge( $hint, $changes ) );
+				$updated         = $hints[ $index ];
+				break;
+			}
+		}
+
+		if ( false === $updated || ! self::save( $hints ) ) {
+			return false;
+		}
+
+		return $updated;
+	}
+
+	/**
+	 * Deletes one hint.
+	 *
+	 * @since 1.2.0
+	 * @param string $id The hint ID.
+	 * @return bool Whether the hint existed and was deleted.
+	 */
+	public static function delete( $id ) {
+		$hints     = self::all();
+		$remaining = array_values(
+			array_filter(
+				$hints,
+				function ( $hint ) use ( $id ) {
+					return $hint['id'] !== $id;
+				}
+			)
+		);
+
+		if ( count( $remaining ) === count( $hints ) ) {
+			return false;
+		}
+
+		return self::save( $remaining );
+	}
+
+	/**
+	 * Replaces all hints.
+	 *
+	 * @since 1.2.0
+	 * @param array[] $hints The hints.
+	 * @return bool Whether the hints are stored. True also when nothing changed.
+	 */
+	public static function save( array $hints ) {
+		$hints = array_values( array_map( array( __CLASS__, 'normalize' ), $hints ) );
+
+		// update_option() returns false when the value did not change, so compare first.
+		if ( get_option( self::OPTION ) === $hints ) {
+			return true;
+		}
+
+		return update_option( self::OPTION, $hints, true );
+	}
+
+	/**
+	 * Gives a hint every key with the right type.
+	 *
+	 * @since 1.2.0
+	 * @param array $hint A stored or new hint.
+	 * @return array The hint.
+	 */
+	private static function normalize( $hint ) {
+		$hint = (array) $hint;
+
+		return array(
+			'id'          => isset( $hint['id'] ) ? (string) $hint['id'] : '',
+			'rel'         => isset( $hint['rel'] ) ? (string) $hint['rel'] : '',
+			'href'        => isset( $hint['href'] ) ? (string) $hint['href'] : '',
+			'crossorigin' => isset( $hint['crossorigin'] ) ? (string) $hint['crossorigin'] : '',
+			'as'          => isset( $hint['as'] ) ? (string) $hint['as'] : '',
+			'enabled'     => ! empty( $hint['enabled'] ),
+			'created'     => isset( $hint['created'] ) ? (string) $hint['created'] : '',
+		);
+	}
+}
