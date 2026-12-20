@@ -87,12 +87,25 @@ class Resource_Hints_Admin {
 		}
 
 		wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/resource-hints-admin.js', array( 'jquery' ), $this->version, false );
+
+		wp_localize_script(
+			$this->plugin_name,
+			'resourceHintsAdmin',
+			array(
+				'i18n' => array(
+					'confirmDelete' => __( 'Delete this resource hint?', 'resource-hints' ),
+					'deleteFailed'  => __( 'The resource hint could not be deleted.', 'resource-hints' ),
+					'saveFailed'    => __( 'The resource hint could not be saved.', 'resource-hints' ),
+					'delete'        => __( 'Delete', 'resource-hints' ),
+				),
+			)
+		);
 	}
 
 	public function resource_hints_master_admin_menu_page() {
 		$this->page_hook = add_menu_page(
-			__('Resource Hints','my-plugin'), 
-			'Resource Hints',
+			__( 'Resource Hints', 'resource-hints' ),
+			__( 'Resource Hints', 'resource-hints' ),
 			'manage_options',
 			'resource_hints',
 			array( $this, 'resource_hints_callback' ),
@@ -295,27 +308,27 @@ class Resource_Hints_Admin {
 					<section class="option_section">
 
 						<div class="resource_hints_select">
-							<select  id="rel" name="rel" class="resource_hints_selected">
-								<option value="" selected> <?php _e( 'Rel' ); ?></option>
-								<option value="dns-prefetch"> <?php _e( 'dns-prefetch' ); ?></option>
-								<option value="preconnect"> <?php _e( 'preconnect' ); ?></option>
-								<option value="prefetch"> <?php _e( 'prefetch' ); ?></option>
-								<option value="prerender"><?php _e( 'prerender' ); ?></option>
+							<select id="rel" name="rel" class="resource_hints_selected" aria-label="<?php esc_attr_e( 'Hint type', 'resource-hints' ); ?>">
+								<option value="" selected><?php esc_html_e( 'Choose a hint type', 'resource-hints' ); ?></option>
+								<option value="dns-prefetch">dns-prefetch</option>
+								<option value="preconnect">preconnect</option>
+								<option value="prefetch">prefetch</option>
+								<option value="prerender">prerender</option>
 							</select>
 						</div>
 
 						<div class="resource_hints_select" id="as">
-							<select name="as" class="resource_hints_selected">
-								<option value="" selected><?php _e( 'As' ); ?> </option>
-								<option value="style"> <?php _e( 'style' ); ?></option>
-								<option value="script"> <?php _e( 'script' ); ?> </option>
-								<option value="image"> <?php _e( 'image' ); ?> </option>
+							<select name="as" class="resource_hints_selected" aria-label="<?php esc_attr_e( 'Resource type (as)', 'resource-hints' ); ?>">
+								<option value="" selected><?php esc_html_e( 'as (optional)', 'resource-hints' ); ?></option>
+								<option value="style">style</option>
+								<option value="script">script</option>
+								<option value="image">image</option>
 							</select>
 						</div>
 
 						<div  class="resource_hints_select" id="crossorigin" >
-							<select name="crossorigin"  class="resource_hints_selected">
-								<option value="" selected><?php _e( 'Crossorigin' ); ?></option>
+							<select name="crossorigin" class="resource_hints_selected" aria-label="<?php esc_attr_e( 'Cross-origin mode', 'resource-hints' ); ?>">
+								<option value="" selected><?php esc_html_e( 'crossorigin (optional)', 'resource-hints' ); ?></option>
 								<option value="anonymous">anonymous</option>
 								<option value="use-credentials">use-credentials</option>
 							</select>
@@ -325,11 +338,11 @@ class Resource_Hints_Admin {
 
 					<section class="input_section">
 						<div class="col-auto"  style="width: 50%;">
-							<input type="text" class="resource_hints_form_input"" name="href" id="href" placeholder="Enter The Link">
+							<input type="url" class="resource_hints_form_input" name="href" id="href" placeholder="https://example.com" aria-label="<?php esc_attr_e( 'URL', 'resource-hints' ); ?>">
 						</div>
 
 						<div class="col-auto">
-							<input type="submit" class="resource_hints_form_submit" name="submit" value="Submit">
+							<input type="submit" class="button button-primary resource_hints_form_submit" name="submit" value="<?php esc_attr_e( 'Add hint', 'resource-hints' ); ?>">
 						</div>
 					</section>
 				
@@ -338,12 +351,12 @@ class Resource_Hints_Admin {
 						<table class="resource-hints-table">
 							<thead class="resource-hints-table-head">
 								<tr>
-									<th scope="col"><?php _e( 'Status' ); ?></th>                         
-									<th scope="col"><?php _e( 'Rel' ); ?></th>
-									<th scope="col"><?php _e( 'As' ); ?></th>
-									<th scope="col"><?php _e( 'Crossorigin' ); ?></th>
-									<th scope="col"><?php _e( 'Href' ); ?></th>
-									<th scope="col"><?php _e( 'Date' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Status', 'resource-hints' ); ?></th>                         
+									<th scope="col"><?php esc_html_e( 'Type', 'resource-hints' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'As', 'resource-hints' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Crossorigin', 'resource-hints' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'URL', 'resource-hints' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Date', 'resource-hints' ); ?></th>
 									<th scope="col"><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'resource-hints' ); ?></span></th>
 								</tr>
 							</thead>
