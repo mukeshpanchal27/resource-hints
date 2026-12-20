@@ -84,6 +84,7 @@
 					href: resource_hints_form_id.querySelector('[ name="href"]').value,
 					type: resource_hints_form_id.querySelector('[ name="type"]').value,
 					media: resource_hints_form_id.querySelector('[ name="media"]').value,
+					load_on: resource_hints_form_id.querySelector('[ name="load_on"]').value,
 					action : 'resource_hints_form',
 					nonce : resource_hints_form_id.querySelector('[ name="resource_hints_nonce"]').value,
 				},
@@ -123,9 +124,9 @@
 					row.appendChild(cell);
 
 					// Text cells. textContent never parses HTML.
-					['rel', 'as', 'crossorigin', 'href', 'type', 'media', 'created'].forEach(function(key) {
+					['rel', 'as', 'crossorigin', 'href', 'type', 'media', 'load_on', 'created'].forEach(function(key) {
 						var td = document.createElement('td');
-						td.textContent = hint[key];
+						td.textContent = 'load_on' === key ? resourceHintsAdmin.loadOn[ hint.load_on ] : hint[key];
 						row.appendChild(td);
 					});
 

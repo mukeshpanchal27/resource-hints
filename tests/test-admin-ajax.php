@@ -304,4 +304,32 @@ class Test_Resource_Hints_Admin_Ajax extends WP_Ajax_UnitTestCase {
 		$this->assertFalse( $response['success'] );
 		$this->assertSame( array(), Resource_Hints_Repository::all() );
 	}
+
+	public function test_save_stores_load_on() {
+		$response = $this->request(
+			'resource_hints_form',
+			array(
+				'rel'     => 'preconnect',
+				'href'    => 'https://example.com',
+				'load_on' => 'front_page',
+			)
+		);
+
+		$this->assertTrue( $response['success'] );
+		$this->assertSame( 'front_page', $response['data']['load_on'] );
+	}
+
+	public function test_save_rejects_an_unknown_load_on() {
+		$response = $this->request(
+			'resource_hints_form',
+			array(
+				'rel'     => 'preconnect',
+				'href'    => 'https://example.com',
+				'load_on' => 'everywhere',
+			)
+		);
+
+		$this->assertFalse( $response['success'] );
+		$this->assertSame( 'Choose where the hint loads.', $response['data']['message'] );
+	}
 }

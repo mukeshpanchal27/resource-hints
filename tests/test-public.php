@@ -217,4 +217,74 @@ class Test_Resource_Hints_Public extends WP_UnitTestCase {
 			apply_filters( 'wp_resource_hints', array(), 'prerender' )
 		);
 	}
+
+	/**
+	 * Returns page types, the page to visit, and whether a hint for that page type prints there.
+	 *
+	 * @return array[] Test cases.
+	 */
+	public function data_load_on() {
+		return array(
+			'all pages on a post'      => array( 'all', 'post', true ),
+			'front page on front page' => array( 'front_page', 'front', true ),
+			'front page on a post'     => array( 'front_page', 'post', false ),
+			'single on a post'         => array( 'single', 'post', true ),
+			'single on a page'         => array( 'single', 'page', false ),
+			'page on a page'           => array( 'page', 'page', true ),
+			'page on a post'           => array( 'page', 'post', false ),
+			'archive on a category'    => array( 'archive', 'category', true ),
+			'archive on a post'        => array( 'archive', 'post', false ),
+		);
+	}
+
+	/**
+	 * @dataProvider data_load_on
+	 *
+	 * @param string $load_on  The page type of the hint.
+	 * @param string $visit    The page to visit: front, post, page or category.
+	 * @param bool   $expected Whether the hint prints.
+	 */
+	public function test_hint_prints_only_on_its_page_type( $load_on, $visit, $expected ) {
+		$post_id     = self::factory()->post->create();
+		$page_id     = self::factory()->post->create( array( 'post_type' => 'page' ) );
+		$category_id = self::factory()->category->create();
+		wp_set_post_categories( $post_id, array( $category_id ) );
+
+		$urls = array(
+			'front'    => home_url( '/' ),
+			'post'     => get_permalink( $post_id ),
+			'page'     => get_permalink( $page_id ),
+			'category' => get_category_link( $category_id ),
+		);
+		$this->go_to( $urls[ $visit ] );
+
+		Resource_Hints_Repository::add(
+			array(
+				'rel'     => 'preconnect',
+				'href'    => 'https://load-on.example.com',
+				'load_on' => $load_on,
+			)
+		);
+
+		$printed = false !== strpos( $this->get_printed_hints(), 'load-on.example.com' );
+		$this->assertSame( $expected, $printed );
+	}
+
+	public function test_existing_hints_without_load_on_print_everywhere() {
+		update_option(
+			Resource_Hints_Repository::OPTION,
+			array(
+				array(
+					'id'      => 'old',
+					'rel'     => 'preconnect',
+					'href'    => 'https://old.example.com',
+					'enabled' => true,
+				),
+			)
+		);
+		$this->go_to( get_permalink( self::factory()->post->create() ) );
+
+		$this->assertSame( 'all', Resource_Hints_Repository::get( 'old' )['load_on'] );
+		$this->assertStringContainsString( 'old.example.com', $this->get_printed_hints() );
+	}
 }
