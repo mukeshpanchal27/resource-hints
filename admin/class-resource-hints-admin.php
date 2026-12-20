@@ -353,12 +353,138 @@ class Resource_Hints_Admin {
 				printf(
 					/* translators: %s: Link to the Speculative Loading documentation. */
 					esc_html__( 'To prerender the next page, use %s, which WordPress includes since version 6.8.', 'resource-hints' ),
-					'<a href="https://make.wordpress.org/core/2025/03/06/speculative-loading-in-6-8/">' . esc_html__( 'Speculative Loading', 'resource-hints' ) . '</a>'
+					'<a href="' . esc_url( $this->get_speculation_link() ) . '">' . esc_html__( 'Speculative Loading', 'resource-hints' ) . '</a>'
 				);
 				?>
 			</p>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Returns where to send admins who want to configure Speculative Loading.
+	 *
+	 * @since 1.2.0
+	 * @return string The settings section on this screen when it is shown, or else the core dev note.
+	 */
+	private function get_speculation_link() {
+		if ( Resource_Hints_Speculation::is_supported() && ! Resource_Hints_Speculation::is_standalone_plugin_active() ) {
+			return '#resource-hints-speculative-loading';
+		}
+
+		return 'https://make.wordpress.org/core/2025/03/06/speculative-loading-in-6-8/';
+	}
+
+	/**
+	 * Prints the Speculative Loading settings section.
+	 *
+	 * Prints nothing before WordPress 6.8, which added Speculative Loading to core.
+	 *
+	 * @since 1.2.0
+	 */
+	private function print_speculation_section() {
+		if ( ! Resource_Hints_Speculation::is_supported() ) {
+			return;
+		}
+		?>
+		<h2 id="resource-hints-speculative-loading"><?php esc_html_e( 'Speculative Loading', 'resource-hints' ); ?></h2>
+		<?php
+		if ( Resource_Hints_Speculation::is_standalone_plugin_active() ) {
+			?>
+			<div class="notice notice-info inline">
+				<p>
+					<?php
+					printf(
+						/* translators: %s: Link to the Reading settings screen. */
+						esc_html__( 'The Speculative Loading plugin is active. Change its settings on the %s screen.', 'resource-hints' ),
+						'<a href="' . esc_url( admin_url( 'options-reading.php' ) ) . '">' . esc_html__( 'Reading settings', 'resource-hints' ) . '</a>'
+					);
+					?>
+				</p>
+			</div>
+			<?php
+			return;
+		}
+
+		$settings = Resource_Hints_Speculation::get_settings();
+
+		$modes = array(
+			'default'   => __( 'WordPress default', 'resource-hints' ),
+			'prefetch'  => __( 'Prefetch', 'resource-hints' ),
+			'prerender' => __( 'Prerender', 'resource-hints' ),
+			'disabled'  => __( 'Off', 'resource-hints' ),
+		);
+
+		$eagerness = array(
+			'default'      => __( 'WordPress default', 'resource-hints' ),
+			'conservative' => __( 'Conservative (when the user clicks or taps a link)', 'resource-hints' ),
+			'moderate'     => __( 'Moderate (also when the user hovers over a link)', 'resource-hints' ),
+			'eager'        => __( 'Eager (as soon as possible)', 'resource-hints' ),
+		);
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only shows a message after a redirect.
+		if ( isset( $_GET['resource-hints-updated'] ) ) {
+			?>
+			<div class="notice notice-success inline"><p><?php esc_html_e( 'Speculative Loading settings saved.', 'resource-hints' ); ?></p></div>
+			<?php
+		}
+		?>
+		<p>
+			<?php esc_html_e( 'WordPress loads the next page in the background when a visitor is likely to open it. Prefetch downloads the page. Prerender also renders it, which is faster but uses more resources. WordPress always turns speculative loading off for logged-in users and for sites without pretty permalinks.', 'resource-hints' ); ?>
+		</p>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="resource_hints_speculation">
+			<?php wp_nonce_field( 'resource_hints_speculation' ); ?>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><label for="resource-hints-speculation-mode"><?php esc_html_e( 'Mode', 'resource-hints' ); ?></label></th>
+					<td>
+						<select id="resource-hints-speculation-mode" name="mode">
+							<?php foreach ( $modes as $value => $label ) : ?>
+								<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $settings['mode'], $value ); ?>><?php echo esc_html( $label ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="resource-hints-speculation-eagerness"><?php esc_html_e( 'Eagerness', 'resource-hints' ); ?></label></th>
+					<td>
+						<select id="resource-hints-speculation-eagerness" name="eagerness">
+							<?php foreach ( $eagerness as $value => $label ) : ?>
+								<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $settings['eagerness'], $value ); ?>><?php echo esc_html( $label ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</td>
+				</tr>
+			</table>
+			<?php submit_button( __( 'Save Speculative Loading settings', 'resource-hints' ) ); ?>
+		</form>
+		<?php
+	}
+
+	/**
+	 * Saves the Speculative Loading settings.
+	 *
+	 * Handles the resource_hints_speculation admin-post action.
+	 *
+	 * @since 1.2.0
+	 */
+	public function save_speculation_settings() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to change these settings.', 'resource-hints' ), 403 );
+		}
+
+		check_admin_referer( 'resource_hints_speculation' );
+
+		Resource_Hints_Speculation::save_settings(
+			array(
+				'mode'      => isset( $_POST['mode'] ) ? sanitize_key( wp_unslash( $_POST['mode'] ) ) : 'default',
+				'eagerness' => isset( $_POST['eagerness'] ) ? sanitize_key( wp_unslash( $_POST['eagerness'] ) ) : 'default',
+			)
+		);
+
+		wp_safe_redirect( admin_url( 'admin.php?page=resource_hints&resource-hints-updated=1#resource-hints-speculative-loading' ) );
+		exit;
 	}
 
 	/**
@@ -485,7 +611,8 @@ class Resource_Hints_Admin {
 				<input type="hidden" name="action" value="resource_hints_form">
 			</form>
 
-		</div>										 
+			<?php $this->print_speculation_section(); ?>
+		</div>
 
 		<?php
 	}
