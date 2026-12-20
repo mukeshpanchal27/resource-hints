@@ -51,8 +51,8 @@ class Resource_Hints_Activator {
 				`href` mediumtext NOT NULL,
 				`date` text NOT NULL,
 				`status` varchar(250) NOT NULL,
-				PRIMARY KEY (`id`)
-			  ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci $charset_collate;";
+				PRIMARY KEY  (id)
+			) $charset_collate;";
 		dbDelta( $sql );
 	}
 
