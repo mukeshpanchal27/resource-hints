@@ -20,6 +20,6 @@
 	"scripts": {
 		"lint": "phpcs",
 		"format": "phpcbf",
-		"test": "wp-env run tests-cli sh wp-content/plugins/resource-hints/bin/phpunit.sh"
+		"test": "npm run test:php"
 	}
 }

@@ -11,16 +11,33 @@ See [`readme.txt`](readme.txt) for the user documentation.
 
 ## Local development
 
-The repository works with [`wp-env`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/), which needs Docker.
+The repository includes a [`wp-env`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/) setup. You need [Docker](https://www.docker.com/), Node.js 22.13 or later (see `.nvmrc`) and Composer.
 
 ```sh
-npm install -g @wordpress/env
-wp-env start
+nvm use          # optional: switch to the Node.js version in .nvmrc
+npm install      # installs the pinned @wordpress/env version
+composer install # installs PHPCS and PHPUnit
+npm start        # starts WordPress at http://localhost:8888
 ```
 
-The site runs at http://localhost:8888. Log in at `/wp-admin` with the user `admin` and the password `password`, then open **Resource Hints** in the admin menu.
+Log in at http://localhost:8888/wp-admin with the user `admin` and the password `password`, then open **Resource Hints** in the admin menu. The site also has the Plugin Check plugin active.
 
-Run WP-CLI commands in the site with `wp-env run cli wp <command>`.
+| Command | What it does |
+|---|---|
+| `npm start` | Starts the site. Add `-- --update` after changing `.wp-env.json`. |
+| `npm stop` | Stops the site. |
+| `npm run cli -- <command>` | Runs a WP-CLI command, for example `npm run cli -- plugin list`. |
+| `npm run test:php` | Runs the PHPUnit tests. |
+| `npm run logs:php` | Shows `wp-content/debug.log`. |
+| `npm run wp-env -- destroy` | Deletes the site and its data. |
+
+How the site is set up, in `.wp-env.json`:
+
+- It runs the latest WordPress on PHP 8.3, the plugin from this folder, and Plugin Check.
+- PHP errors go to `wp-content/debug.log`, not to the screen. Errors on the screen would break the JSON responses of the admin screen.
+- `tools/wp-env/after-start.php` runs after each start. On a fresh site, it activates Twenty Twenty-Five and sets pretty permalinks. It does not change a theme or permalinks that you chose.
+- `tools/wp-env/mu-plugins/` is mapped to `wp-content/mu-plugins/`. Its loopback plugin lets the site fetch its own pages, which the front-page scan needs. Inside Docker, nothing listens on port 8888. This plugin is for local development only, and the plugin release does not include it.
+- The scripts assume this repository's folder is named `resource-hints`, because `wp-env` uses the folder name as the plugin folder name.
 
 ## Code structure
 
@@ -33,13 +50,15 @@ Run WP-CLI commands in the site with `wp-env run cli wp <command>`.
 | `admin/` | Admin screen and its AJAX actions |
 | `public/class-resource-hints-public.php` | Adds hints to the `wp_resource_hints` filter |
 | `uninstall.php` | Deletes plugin data |
+| `tests/` | PHPUnit tests |
+| `tools/wp-env/` | Local development helpers for `wp-env`. Not part of the plugin release. |
 
 ## Translations
 
 After you change a translatable string, regenerate the POT file:
 
 ```sh
-wp-env run cli wp i18n make-pot wp-content/plugins/resource-hints wp-content/plugins/resource-hints/languages/resource-hints.pot --domain=resource-hints
+npm run cli -- i18n make-pot wp-content/plugins/resource-hints wp-content/plugins/resource-hints/languages/resource-hints.pot --domain=resource-hints --exclude=node_modules,vendor,tests,tools
 ```
 
 ## Coding standards
@@ -56,12 +75,11 @@ GitHub Actions runs `composer lint` on every pull request.
 
 ## Tests
 
-The PHPUnit tests run in the `wp-env` tests site, which includes the WordPress test library.
+The PHPUnit tests run inside the `wp-env` site, which includes the WordPress test library. They use separate `wptests_` database tables, so they do not change the site's content.
 
 ```sh
-composer install
-wp-env start
-composer test
+npm start
+npm run test:php   # or: composer test
 ```
 
 GitHub Actions runs the tests on every pull request.
