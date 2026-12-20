@@ -8,7 +8,9 @@
 	},
 	"require-dev": {
 		"wp-coding-standards/wpcs": "^3.1",
-		"phpcompatibility/phpcompatibility-wp": "^2.1"
+		"phpcompatibility/phpcompatibility-wp": "^2.1",
+		"phpunit/phpunit": "^9.6",
+		"yoast/phpunit-polyfills": "^2.0"
 	},
 	"config": {
 		"allow-plugins": {
@@ -17,6 +19,7 @@
 	},
 	"scripts": {
 		"lint": "phpcs",
-		"format": "phpcbf"
+		"format": "phpcbf",
+		"test": "wp-env run tests-cli sh wp-content/plugins/resource-hints/bin/phpunit.sh"
 	}
 }
