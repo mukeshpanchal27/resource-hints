@@ -252,6 +252,43 @@ class Resource_Hints_Admin {
 		wp_send_json_success( $hint );
 	}
 
+	/**
+	 * Deletes one hint.
+	 *
+	 * Handles the resource_hints_delete AJAX action.
+	 *
+	 * @since 1.2.0
+	 */
+	public function resource_hints_delete() {
+
+		check_ajax_referer( 'resource_hints_form', 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error(
+				array( 'message' => __( 'You are not allowed to delete resource hints.', 'resource-hints' ) ),
+				403
+			);
+		}
+
+		$id = isset( $_POST['id'] ) ? sanitize_key( wp_unslash( $_POST['id'] ) ) : '';
+
+		if ( '' === $id || null === Resource_Hints_Repository::get( $id ) ) {
+			wp_send_json_error(
+				array( 'message' => __( 'Invalid resource hint.', 'resource-hints' ) ),
+				400
+			);
+		}
+
+		if ( ! Resource_Hints_Repository::delete( $id ) ) {
+			wp_send_json_error(
+				array( 'message' => __( 'The resource hint could not be deleted.', 'resource-hints' ) ),
+				500
+			);
+		}
+
+		wp_send_json_success( array( 'id' => $id ) );
+	}
+
 	function resource_hints_callback(){
 
 		$datalink = admin_url('admin-ajax.php');
@@ -318,6 +355,7 @@ class Resource_Hints_Admin {
 									<th scope="col"><?php _e( 'Crossorigin' ); ?></th>
 									<th scope="col"><?php _e( 'Href' ); ?></th>
 									<th scope="col"><?php _e( 'Date' ); ?></th>
+									<th scope="col"><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'resource-hints' ); ?></span></th>
 								</tr>
 							</thead>
 							<tbody class="resource-hints-table-body" id="table_data">
@@ -338,6 +376,11 @@ class Resource_Hints_Admin {
 									<td><?php echo esc_html( $hint['crossorigin'] ); ?></td>
 									<td><?php echo esc_html( $hint['href'] ); ?></td>
 									<td><?php echo esc_html( $hint['created'] ); ?></td>
+									<td>
+										<button type="button" class="button-link button-link-delete resource-hints-delete" data-id="<?php echo esc_attr( $hint['id'] ); ?>">
+											<?php esc_html_e( 'Delete', 'resource-hints' ); ?>
+										</button>
+									</td>
 								</tr>
 								<?php endforeach; ?>
 							</tbody>

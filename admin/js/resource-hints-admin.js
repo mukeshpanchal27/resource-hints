@@ -65,6 +65,28 @@
 				checkbox.checked = ! checkbox.checked;
 			});
 		});
+
+		// Delegated, so rows added after page load also work.
+		$(document).on('click', '.resource-hints-table .resource-hints-delete', function() {
+			var button = this;
+
+			if ( ! window.confirm( 'Delete this resource hint?' ) ) {
+				return;
+			}
+
+			button.disabled = true;
+
+			$.post(form.dataset.url, {
+				action: 'resource_hints_delete',
+				nonce: form.querySelector('[name="resource_hints_nonce"]').value,
+				id: button.dataset.id
+			}).done(function() {
+				$(button).closest('tr').remove();
+			}).fail(function() {
+				button.disabled = false;
+				window.alert('The resource hint could not be deleted.');
+			});
+		});
 	});
 	
 
@@ -129,6 +151,16 @@
 						td.textContent = hint[key];
 						row.appendChild(td);
 					});
+
+					// Delete button.
+					var actions = document.createElement('td');
+					var del = document.createElement('button');
+					del.type = 'button';
+					del.className = 'button-link button-link-delete resource-hints-delete';
+					del.dataset.id = hint.id;
+					del.textContent = 'Delete';
+					actions.appendChild(del);
+					row.appendChild(actions);
 
 					document.getElementById('table_data').prepend(row);
 				}
