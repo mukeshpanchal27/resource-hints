@@ -1,0 +1,80 @@
+=== Resource Hints ===
+Contributors: mukeshpanchal27
+Tags: performance, preconnect, dns-prefetch, prefetch, resource hints
+Requires at least: 6.1
+Tested up to: 7.2
+Requires PHP: 7.4
+Stable tag: 1.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Add dns-prefetch, preconnect and prefetch resource hints to your site from an admin screen.
+
+== Description ==
+
+Resource hints tell the browser about a connection or a file before the page asks for it. The browser can then do some of the work early, and the page loads faster.
+
+WordPress core already prints some resource hints, and developers can add more with the `wp_resource_hints` filter. This plugin gives site owners an admin screen to do the same without code.
+
+With this plugin you can:
+
+* Add `dns-prefetch`, `preconnect` and `prefetch` hints.
+* Set the `crossorigin` mode of a `preconnect` or `prefetch` hint.
+* Set the `as` type of a `prefetch` hint.
+* Switch each hint on or off, or delete it.
+
+The plugin adds its hints through the core `wp_resource_hints` filter. Core escapes the output and prints each URL only once, even when core or another plugin adds the same hint.
+
+The plugin stores all hints in one option. It adds no database table and runs no extra query on the front end.
+
+== Installation ==
+
+1. In the WordPress admin, go to **Plugins > Add New**, and search for "Resource Hints".
+2. Install and activate the plugin.
+3. Go to **Resource Hints** in the admin menu.
+4. Choose a hint type, enter the URL, and select **Add hint**.
+
+== Frequently Asked Questions ==
+
+= Which hint type should I use? =
+
+* **dns-prefetch** looks up the IP address of another domain early. It costs very little, so use it for third-party domains that the page may use.
+* **preconnect** looks up the address and also opens the connection, including TLS. Use it for the few third-party origins that the page needs right away, such as a font or CDN host. Each preconnect uses resources, so keep the list short.
+* **prefetch** downloads a file that the next page will probably need, at low priority.
+
+= When do I need crossorigin on a preconnect hint? =
+
+Fonts and other files loaded in CORS mode use a separate connection. For those origins, choose `anonymous`. For example, a preconnect to `https://fonts.gstatic.com` needs `crossorigin` set to `anonymous`.
+
+= Should I use the prerender option? =
+
+No. Browsers no longer do a full prerender for `<link rel="prerender">`. Since WordPress 6.8, core includes Speculative Loading, which prefetches or prerenders the next page with the Speculation Rules API.
+
+= Does the plugin add hints on every page? =
+
+Yes. Each active hint prints on every front-end page.
+
+= What happens to my hints when I delete the plugin? =
+
+The plugin deletes its option and its version option. It also drops the database table that versions before 1.2.0 used, if your site still has it. On multisite, it does this for each site.
+
+== Changelog ==
+
+= Unreleased =
+
+* Security: Only administrators can add, change or delete hints. Every request checks a nonce.
+* Security: Escape hint values in the admin screen and on the front end.
+* Security: Remove two files that changed hints without a login check.
+* Fix: Create the database table on sites whose collation is not `utf8mb4_unicode_ci`.
+* Fix: Validate hint values before saving.
+* Fix: Print `as` and `crossorigin` only when they apply, and use valid `crossorigin` values.
+* Enhancement: Print hints through the core `wp_resource_hints` filter.
+* Enhancement: Store hints in an option instead of a custom table. Existing hints move over automatically.
+* Enhancement: Delete hints from the admin screen.
+* Enhancement: Load admin files only on the plugin screen, and no files on the front end.
+* Enhancement: Make all strings translatable.
+* Enhancement: Clean up all plugin data on uninstall.
+
+= 1.0.0 =
+
+* First version.
