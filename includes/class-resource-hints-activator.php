@@ -1,5 +1,4 @@
 <?php
-
 /**
  * Fired during plugin activation
  *
@@ -46,7 +45,6 @@ class Resource_Hints_Activator {
 	 * @since    1.0.0
 	 */
 	public static function activate() {
-
 	}
 
 	/**
@@ -69,13 +67,16 @@ class Resource_Hints_Activator {
 
 		if ( $has_table && version_compare( $version, '1.1.0', '<' ) ) {
 			// 1.0.0 saved crossorigin as "true" or "false", which browsers do not recognize.
+			// The table name cannot be a placeholder: %i needs WordPress 6.2, and the plugin supports 6.1.
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$wpdb->query( "UPDATE `$table_name` SET crossorigin = 'anonymous' WHERE crossorigin = 'true'" );
 			$wpdb->query( "UPDATE `$table_name` SET crossorigin = '' WHERE crossorigin = 'false'" );
+			// phpcs:enable
 		}
 
 		if ( $has_table && version_compare( $version, '1.2.0', '<' ) ) {
 			// 1.2.0 stores hints in an option. Copy the rows, then drop the table.
-			$rows  = (array) $wpdb->get_results( "SELECT * FROM `$table_name` ORDER BY id ASC" );
+			$rows  = (array) $wpdb->get_results( "SELECT * FROM `$table_name` ORDER BY id ASC" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- One-time upgrade of the old table.
 			$hints = Resource_Hints_Repository::all();
 
 			foreach ( $rows as $row ) {
@@ -95,7 +96,7 @@ class Resource_Hints_Activator {
 				return;
 			}
 
-			$wpdb->query( "DROP TABLE IF EXISTS `$table_name`" );
+			$wpdb->query( "DROP TABLE IF EXISTS `$table_name`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- One-time removal of the old table.
 		}
 
 		update_option( self::DB_VERSION_OPTION, self::DB_VERSION );
@@ -121,7 +122,6 @@ class Resource_Hints_Activator {
 	public static function legacy_table_exists() {
 		global $wpdb;
 		$table_name = self::legacy_table_name();
-		return $table_name === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table_name ) ) );
+		return $table_name === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table_name ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Runs only during upgrades.
 	}
-
 }

@@ -1,5 +1,4 @@
 <?php
-
 /**
  * Reads and writes the saved resource hints.
  *

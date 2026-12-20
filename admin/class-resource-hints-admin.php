@@ -1,5 +1,4 @@
 <?php
-
 /**
  * The admin-specific functionality of the plugin.
  *
@@ -43,13 +42,13 @@ class Resource_Hints_Admin {
 	 * Initialize the class and set its properties.
 	 *
 	 * @since    1.0.0
-	 * @param      string    $plugin_name       The name of this plugin.
-	 * @param      string    $version    The version of this plugin.
+	 * @param      string $plugin_name       The name of this plugin.
+	 * @param      string $version    The version of this plugin.
 	 */
 	public function __construct( $plugin_name, $version ) {
 
 		$this->plugin_name = $plugin_name;
-		$this->version = $version;
+		$this->version     = $version;
 	}
 
 	/**
@@ -65,7 +64,7 @@ class Resource_Hints_Admin {
 	 * Registers the stylesheet for the plugin screen.
 	 *
 	 * @since    1.0.0
-	 * @param    string    $hook_suffix    The hook suffix of the current admin screen.
+	 * @param    string $hook_suffix    The hook suffix of the current admin screen.
 	 */
 	public function enqueue_styles( $hook_suffix ) {
 		if ( $hook_suffix !== $this->page_hook ) {
@@ -79,7 +78,7 @@ class Resource_Hints_Admin {
 	 * Registers the JavaScript for the plugin screen.
 	 *
 	 * @since    1.0.0
-	 * @param    string    $hook_suffix    The hook suffix of the current admin screen.
+	 * @param    string $hook_suffix    The hook suffix of the current admin screen.
 	 */
 	public function enqueue_scripts( $hook_suffix ) {
 		if ( $hook_suffix !== $this->page_hook ) {
@@ -102,6 +101,11 @@ class Resource_Hints_Admin {
 		);
 	}
 
+	/**
+	 * Adds the plugin screen to the admin menu.
+	 *
+	 * @since 1.0.0
+	 */
 	public function resource_hints_master_admin_menu_page() {
 		$this->page_hook = add_menu_page(
 			__( 'Resource Hints', 'resource-hints' ),
@@ -109,11 +113,11 @@ class Resource_Hints_Admin {
 			'manage_options',
 			'resource_hints',
 			array( $this, 'resource_hints_callback' ),
-			'dashicons-admin-site',         
-		 );
+			'dashicons-admin-site',
+		);
 	}
 
-	
+
 	/**
 	 * Hint types the admin form accepts.
 	 *
@@ -161,7 +165,7 @@ class Resource_Hints_Admin {
 		$rel         = isset( $_POST['rel'] ) ? sanitize_key( wp_unslash( $_POST['rel'] ) ) : '';
 		$as          = isset( $_POST['as'] ) ? sanitize_key( wp_unslash( $_POST['as'] ) ) : '';
 		$crossorigin = isset( $_POST['crossorigin'] ) ? sanitize_key( wp_unslash( $_POST['crossorigin'] ) ) : '';
-		$href        = isset( $_POST['href'] ) ? esc_url_raw( trim( wp_unslash( $_POST['href'] ) ), array( 'http', 'https' ) ) : '';
+		$href        = isset( $_POST['href'] ) ? esc_url_raw( sanitize_text_field( wp_unslash( $_POST['href'] ) ), array( 'http', 'https' ) ) : '';
 
 		if ( ! in_array( $rel, self::ALLOWED_RELS, true ) ) {
 			$this->send_validation_error( __( 'Choose a hint type.', 'resource-hints' ) );
@@ -291,15 +295,20 @@ class Resource_Hints_Admin {
 		wp_send_json_success( array( 'id' => $id ) );
 	}
 
-	function resource_hints_callback(){
+	/**
+	 * Prints the plugin screen.
+	 *
+	 * @since 1.0.0
+	 */
+	public function resource_hints_callback() {
 
-		$datalink = admin_url('admin-ajax.php');
-		
-	?>
+		$datalink = admin_url( 'admin-ajax.php' );
+
+		?>
 
 		<div class="wrap">
 
-			<form method="post" class="resource_hints_form" id="resource_hints_form_id" data-url="<?php echo esc_attr( $datalink);  ?>">
+			<form method="post" class="resource_hints_form" id="resource_hints_form_id" data-url="<?php echo esc_attr( $datalink ); ?>">
 				<?php wp_nonce_field( 'resource_hints_form', 'resource_hints_nonce' ); ?>
 				<div class="notice notice-error inline resource-hints-error" role="alert" hidden><p></p></div>
 
@@ -395,7 +404,6 @@ class Resource_Hints_Admin {
 
 		</div>										 
 
-	<?php
+		<?php
 	}
-
 }
