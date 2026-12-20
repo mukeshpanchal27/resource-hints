@@ -127,7 +127,7 @@ class Resource_Hints_Admin {
             $status = isset( $value->status ) ? $value->status : false ;
             
             if( $status ){
-                echo '<link rel="'.$rel.'" href="'.$href.'" as="'.$as.'" crossorigin="'.$crossorigin.'">';
+                echo '<link rel="' . esc_attr( $rel ) . '" href="' . esc_url( $href ) . '" as="' . esc_attr( $as ) . '" crossorigin="' . esc_attr( $crossorigin ) . '">';
             }
             
         }
