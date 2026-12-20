@@ -74,7 +74,7 @@ class Resource_Hints {
 		$this->plugin_name = 'resource-hints';
 
 		$this->load_dependencies();
-		$this->set_locale();
+		$this->define_upgrade_hooks();
 		$this->define_admin_hooks();
 		$this->define_public_hooks();
 	}
@@ -85,7 +85,6 @@ class Resource_Hints {
 	 * Include the following files that make up the plugin:
 	 *
 	 * - Resource_Hints_Loader. Orchestrates the hooks of the plugin.
-	 * - Resource_Hints_I18n. Defines internationalization functionality.
 	 * - Resource_Hints_Admin. Defines all hooks for the admin area.
 	 * - Resource_Hints_Public. Defines all hooks for the public side of the site.
 	 *
@@ -107,8 +106,6 @@ class Resource_Hints {
 		 * The class responsible for defining internationalization functionality
 		 * of the plugin.
 		 */
-		require_once plugin_dir_path( __DIR__ ) . 'includes/class-resource-hints-i18n.php';
-
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-resource-hints-activator.php';
 
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-resource-hints-repository.php';
@@ -132,19 +129,15 @@ class Resource_Hints {
 	}
 
 	/**
-	 * Define the locale for this plugin for internationalization.
+	 * Registers the hook that upgrades stored data after a plugin update.
 	 *
-	 * Uses the Resource_Hints_I18n class in order to set the domain and to register the hook
-	 * with WordPress.
+	 * WordPress loads the plugin's translations on its own, since version 4.6, so the plugin
+	 * does not call load_plugin_textdomain().
 	 *
-	 * @since    1.0.0
+	 * @since    1.2.0
 	 * @access   private
 	 */
-	private function set_locale() {
-
-		$plugin_i18n = new Resource_Hints_I18n();
-
-		$this->loader->add_action( 'plugins_loaded', $plugin_i18n, 'load_plugin_textdomain' );
+	private function define_upgrade_hooks() {
 		$this->loader->add_action( 'plugins_loaded', 'Resource_Hints_Activator', 'maybe_upgrade' );
 	}
 
