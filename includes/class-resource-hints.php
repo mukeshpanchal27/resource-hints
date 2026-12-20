@@ -161,6 +161,7 @@ class Resource_Hints {
 		
 
 		$this->loader->add_action( 'wp_ajax_resource_hints_form', $plugin_admin ,'resource_hints_form' );
+		$this->loader->add_action( 'wp_ajax_resource_hints_toggle', $plugin_admin, 'resource_hints_toggle' );
 	}
 
 	/**
