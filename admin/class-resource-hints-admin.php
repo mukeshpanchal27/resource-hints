@@ -124,7 +124,7 @@ class Resource_Hints_Admin {
 	 * @since 1.1.0
 	 * @var string[]
 	 */
-	const ALLOWED_RELS = array( 'dns-prefetch', 'preconnect', 'prefetch', 'preload', 'prerender' );
+	const ALLOWED_RELS = array( 'dns-prefetch', 'preconnect', 'prefetch', 'preload' );
 
 	/**
 	 * Values the admin form accepts for the as attribute of a prefetch hint.
@@ -325,6 +325,43 @@ class Resource_Hints_Admin {
 	}
 
 	/**
+	 * Prints a notice when the site still has prerender hints.
+	 *
+	 * Browsers no longer do a full prerender for link rel="prerender", so the form no longer
+	 * offers it. Existing prerender hints still print until the admin deletes them.
+	 *
+	 * @since 1.2.0
+	 */
+	private function print_prerender_notice() {
+		$prerender_hints = array_filter(
+			Resource_Hints_Repository::all(),
+			function ( $hint ) {
+				return 'prerender' === $hint['rel'];
+			}
+		);
+
+		if ( ! $prerender_hints ) {
+			return;
+		}
+		?>
+		<div class="notice notice-warning inline resource-hints-prerender-notice">
+			<p>
+				<?php esc_html_e( 'Your site has prerender hints. Browsers no longer do a full prerender for these hints, so you can no longer add new ones. They still print until you delete them.', 'resource-hints' ); ?>
+			</p>
+			<p>
+				<?php
+				printf(
+					/* translators: %s: Link to the Speculative Loading documentation. */
+					esc_html__( 'To prerender the next page, use %s, which WordPress includes since version 6.8.', 'resource-hints' ),
+					'<a href="https://make.wordpress.org/core/2025/03/06/speculative-loading-in-6-8/">' . esc_html__( 'Speculative Loading', 'resource-hints' ) . '</a>'
+				);
+				?>
+			</p>
+		</div>
+		<?php
+	}
+
+	/**
 	 * Prints the plugin screen.
 	 *
 	 * @since 1.0.0
@@ -336,6 +373,7 @@ class Resource_Hints_Admin {
 		?>
 
 		<div class="wrap">
+			<?php $this->print_prerender_notice(); ?>
 
 			<form method="post" class="resource_hints_form" id="resource_hints_form_id" data-url="<?php echo esc_attr( $datalink ); ?>">
 				<?php wp_nonce_field( 'resource_hints_form', 'resource_hints_nonce' ); ?>
@@ -352,7 +390,6 @@ class Resource_Hints_Admin {
 								<option value="preconnect">preconnect</option>
 								<option value="prefetch">prefetch</option>
 								<option value="preload">preload</option>
-								<option value="prerender">prerender</option>
 							</select>
 						</div>
 
@@ -421,7 +458,12 @@ class Resource_Hints_Admin {
 											<div class="resource-hints-slider"></div>
 										</label>    
 									</td>                                        
-									<td><?php echo esc_html( $hint['rel'] ); ?></td>
+									<td>
+										<?php echo esc_html( $hint['rel'] ); ?>
+										<?php if ( 'prerender' === $hint['rel'] ) : ?>
+											<span class="resource-hints-deprecated"><?php esc_html_e( '(deprecated)', 'resource-hints' ); ?></span>
+										<?php endif; ?>
+									</td>
 									<td><?php echo esc_html( $hint['as'] ); ?></td>
 									<td><?php echo esc_html( $hint['crossorigin'] ); ?></td>
 									<td><?php echo esc_html( $hint['href'] ); ?></td>

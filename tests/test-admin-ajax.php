@@ -291,4 +291,17 @@ class Test_Resource_Hints_Admin_Ajax extends WP_Ajax_UnitTestCase {
 		$this->assertSame( '', $response['data']['type'] );
 		$this->assertSame( '', $response['data']['media'] );
 	}
+
+	public function test_save_rejects_a_new_prerender_hint() {
+		$response = $this->request(
+			'resource_hints_form',
+			array(
+				'rel'  => 'prerender',
+				'href' => 'https://example.com/next/',
+			)
+		);
+
+		$this->assertFalse( $response['success'] );
+		$this->assertSame( array(), Resource_Hints_Repository::all() );
+	}
 }
