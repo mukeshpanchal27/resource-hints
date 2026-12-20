@@ -1,5 +1,4 @@
 <?php
-
 /**
  * The plugin bootstrap file
  *
@@ -43,7 +42,7 @@ define( 'RESOURCE_HINTS_VERSION', '1.0.0' );
  * The code that runs during plugin activation.
  * This action is documented in includes/class-resource-hints-activator.php
  */
-function activate_resource_hints() {
+function resource_hints_activate() {
 	require_once plugin_dir_path( __FILE__ ) . 'includes/class-resource-hints-activator.php';
 	Resource_Hints_Activator::activate();
 	require_once plugin_dir_path( __FILE__ ) . 'includes/class-resource-hints-repository.php';
@@ -54,13 +53,13 @@ function activate_resource_hints() {
  * The code that runs during plugin deactivation.
  * This action is documented in includes/class-resource-hints-deactivator.php
  */
-function deactivate_resource_hints() {
+function resource_hints_deactivate() {
 	require_once plugin_dir_path( __FILE__ ) . 'includes/class-resource-hints-deactivator.php';
 	Resource_Hints_Deactivator::deactivate();
 }
 
-register_activation_hook( __FILE__, 'activate_resource_hints' );
-register_deactivation_hook( __FILE__, 'deactivate_resource_hints' );
+register_activation_hook( __FILE__, 'resource_hints_activate' );
+register_deactivation_hook( __FILE__, 'resource_hints_deactivate' );
 
 /**
  * The core plugin class that is used to define internationalization,
@@ -77,9 +76,9 @@ require plugin_dir_path( __FILE__ ) . 'includes/class-resource-hints.php';
  *
  * @since    1.0.0
  */
-function run_resource_hints() {
+function resource_hints_run() {
 
 	$plugin = new Resource_Hints();
 	$plugin->run();
 }
-run_resource_hints();
+resource_hints_run();

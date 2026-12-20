@@ -1,5 +1,4 @@
 <?php
-
 /**
  * Define the internationalization functionality
  *
@@ -24,7 +23,7 @@
  * @subpackage Resource_Hints/includes
  * @author     Mukesh Panchal <mukeshpanchal27@gmail.com>
  */
-class Resource_Hints_i18n {
+class Resource_Hints_I18n {
 
 
 	/**

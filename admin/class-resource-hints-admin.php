@@ -1,5 +1,4 @@
 <?php
-
 /**
  * The admin-specific functionality of the plugin.
  *
@@ -102,6 +101,11 @@ class Resource_Hints_Admin {
 		);
 	}
 
+	/**
+	 * Adds the plugin screen to the admin menu.
+	 *
+	 * @since 1.0.0
+	 */
 	public function resource_hints_master_admin_menu_page() {
 		$this->page_hook = add_menu_page(
 			__( 'Resource Hints', 'resource-hints' ),
@@ -161,7 +165,7 @@ class Resource_Hints_Admin {
 		$rel         = isset( $_POST['rel'] ) ? sanitize_key( wp_unslash( $_POST['rel'] ) ) : '';
 		$as          = isset( $_POST['as'] ) ? sanitize_key( wp_unslash( $_POST['as'] ) ) : '';
 		$crossorigin = isset( $_POST['crossorigin'] ) ? sanitize_key( wp_unslash( $_POST['crossorigin'] ) ) : '';
-		$href        = isset( $_POST['href'] ) ? esc_url_raw( trim( wp_unslash( $_POST['href'] ) ), array( 'http', 'https' ) ) : '';
+		$href        = isset( $_POST['href'] ) ? esc_url_raw( sanitize_text_field( wp_unslash( $_POST['href'] ) ), array( 'http', 'https' ) ) : '';
 
 		if ( ! in_array( $rel, self::ALLOWED_RELS, true ) ) {
 			$this->send_validation_error( __( 'Choose a hint type.', 'resource-hints' ) );
@@ -291,7 +295,12 @@ class Resource_Hints_Admin {
 		wp_send_json_success( array( 'id' => $id ) );
 	}
 
-	function resource_hints_callback() {
+	/**
+	 * Prints the plugin screen.
+	 *
+	 * @since 1.0.0
+	 */
+	public function resource_hints_callback() {
 
 		$datalink = admin_url( 'admin-ajax.php' );
 

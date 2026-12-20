@@ -1,5 +1,4 @@
 <?php
-
 /**
  * The file that defines the core plugin class
  *
@@ -86,7 +85,7 @@ class Resource_Hints {
 	 * Include the following files that make up the plugin:
 	 *
 	 * - Resource_Hints_Loader. Orchestrates the hooks of the plugin.
-	 * - Resource_Hints_i18n. Defines internationalization functionality.
+	 * - Resource_Hints_I18n. Defines internationalization functionality.
 	 * - Resource_Hints_Admin. Defines all hooks for the admin area.
 	 * - Resource_Hints_Public. Defines all hooks for the public side of the site.
 	 *
@@ -131,7 +130,7 @@ class Resource_Hints {
 	/**
 	 * Define the locale for this plugin for internationalization.
 	 *
-	 * Uses the Resource_Hints_i18n class in order to set the domain and to register the hook
+	 * Uses the Resource_Hints_I18n class in order to set the domain and to register the hook
 	 * with WordPress.
 	 *
 	 * @since    1.0.0
@@ -139,7 +138,7 @@ class Resource_Hints {
 	 */
 	private function set_locale() {
 
-		$plugin_i18n = new Resource_Hints_i18n();
+		$plugin_i18n = new Resource_Hints_I18n();
 
 		$this->loader->add_action( 'plugins_loaded', $plugin_i18n, 'load_plugin_textdomain' );
 		$this->loader->add_action( 'plugins_loaded', 'Resource_Hints_Activator', 'maybe_upgrade' );

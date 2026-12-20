@@ -41,3 +41,15 @@ After you change a translatable string, regenerate the POT file:
 ```sh
 wp-env run cli wp i18n make-pot wp-content/plugins/resource-hints wp-content/plugins/resource-hints/languages/resource-hints.pot --domain=resource-hints
 ```
+
+## Coding standards
+
+The plugin follows the WordPress Coding Standards. Install the tools once, then run the checks:
+
+```sh
+composer install
+composer lint     # report problems
+composer format   # fix the problems that can be fixed automatically
+```
+
+GitHub Actions runs `composer lint` on every pull request.
