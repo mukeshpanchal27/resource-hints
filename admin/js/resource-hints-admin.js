@@ -49,41 +49,21 @@
 	});
 
 	$(document).ready(function() {
-			
-		$('.checkbox').on('click', function() {
+		var form = document.getElementById('resource_hints_form_id');
 
-			var checked = document.getElementById("c");
-			var Unchecked = document.getElementById("u");
+		// Delegated, so rows added after page load also work.
+		$(document).on('change', '.resource-hints-table .checkbox', function() {
+			var checkbox = this;
 
-			let checkedurl = checked.dataset.url;
-			
-			let Uncheckedurl = Unchecked.dataset.url;
-
-			var val = [];
-			var Unchecked_val = [];
-
-			$(':checkbox:checked').each(function(i) {
-				val[i] = $(this).val();
+			$.post(form.dataset.url, {
+				action: 'resource_hints_toggle',
+				nonce: form.querySelector('[name="resource_hints_nonce"]').value,
+				id: checkbox.value,
+				status: checkbox.checked ? 1 : 0
+			}).fail(function() {
+				// Undo the visual change when the server did not save it.
+				checkbox.checked = ! checkbox.checked;
 			});
-			$.ajax({
-				method: "POST",
-				url: checkedurl,
-				data: {
-					checked_id: val
-				}
-			});
-
-			$("input:checkbox:not(:checked)").each(function(i) {
-				Unchecked_val[i] = $(this).val();
-			});
-			$.ajax({
-				method: "POST",
-				url: Uncheckedurl,
-				data: {
-					Unchecked_id: Unchecked_val
-				}
-			});
-
 		});
 	});
 	

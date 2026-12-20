@@ -187,19 +187,67 @@ class Resource_Hints_Admin {
 		
 	}
 
+	/**
+	 * Switches one hint on or off.
+	 *
+	 * Handles the resource_hints_toggle AJAX action.
+	 *
+	 * @since 1.1.0
+	 */
+	public function resource_hints_toggle() {
+
+		check_ajax_referer( 'resource_hints_form', 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error(
+				array( 'message' => __( 'You are not allowed to change resource hints.', 'resource-hints' ) ),
+				403
+			);
+		}
+
+		$id     = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
+		$status = ! empty( $_POST['status'] ) ? 1 : 0;
+
+		if ( ! $id ) {
+			wp_send_json_error(
+				array( 'message' => __( 'Invalid resource hint.', 'resource-hints' ) ),
+				400
+			);
+		}
+
+		global $wpdb;
+		$updated = $wpdb->update(
+			$wpdb->prefix . 'resource_hints_table',
+			array( 'status' => $status ),
+			array( 'id' => $id ),
+			array( '%d' ),
+			array( '%d' )
+		);
+
+		if ( false === $updated ) {
+			wp_send_json_error(
+				array( 'message' => __( 'The resource hint could not be updated.', 'resource-hints' ) ),
+				500
+			);
+		}
+
+		wp_send_json_success(
+			array(
+				'id'     => $id,
+				'status' => $status,
+			)
+		);
+	}
+
 	function resource_hints_callback(){
 
 		$datalink = admin_url('admin-ajax.php');
-		$a = plugins_url('/',__FILE__ )."Unchecked.php";
-		$b = plugins_url('/',__FILE__ )."checked.php";
 		
 	?>
 
 		<div class="wrap">
 
 			<form method="post" class="resource_hints_form" id="resource_hints_form_id" data-url="<?php echo esc_attr( $datalink);  ?>">
-				<input type="hidden" id="u" data-url="<?php echo esc_attr( $a);  ?>">
-				<input type="hidden" id="c" data-url="<?php echo esc_attr( $b);  ?>">
 				<?php wp_nonce_field( 'resource_hints_form', 'resource_hints_nonce' ); ?>
 
 				<div class="form-row align-items-center">
