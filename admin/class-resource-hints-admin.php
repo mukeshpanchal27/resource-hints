@@ -174,6 +174,7 @@ class Resource_Hints_Admin {
 		}
 
 		$final_data = array( 
+			'id' => $wpdb->insert_id,
 			'rel' =>$rel,
 			'as' =>$as,
 			'crossorigin' =>$crossorigin,
@@ -326,17 +327,17 @@ class Resource_Hints_Admin {
 									<td>
 										
 										<label class="resource-hints-switch">
-											<input type="checkbox" class="checkbox" name="checkbox" id="check_all" 
-											value="<?php echo $id; ?>"
+											<input type="checkbox" class="checkbox" name="checkbox"
+											value="<?php echo esc_attr( $id ); ?>"
 											<?php echo ( isset( $status ) && ( 1 == $status ) ) ? ' checked="checked"' : ''; ?>>
 											<div class="resource-hints-slider"></div>
 										</label>    
 									</td>                                        
-									<td><?php echo $rel; ?></td>
-									<td><?php echo $as; ?></td>
-									<td><?php echo $crossorigin; ?></td>
-									<td><?php echo $href; ?></td>
-									<td><?php echo $date; ?></td>
+									<td><?php echo esc_html( $rel ); ?></td>
+									<td><?php echo esc_html( $as ); ?></td>
+									<td><?php echo esc_html( $crossorigin ); ?></td>
+									<td><?php echo esc_html( $href ); ?></td>
+									<td><?php echo esc_html( $date ); ?></td>
 								</tr>
 								<?php } ?>                   
 							</tbody>

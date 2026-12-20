@@ -88,18 +88,39 @@
 					action : 'resource_hints_form',
 					nonce : resource_hints_form_id.querySelector('[ name="resource_hints_nonce"]').value,
 				},
-				success: function (data) {                    
-					var html = '<tr>';
-					html += '<td><label class=resource-hints-switch><input type=checkbox class=checkbox name=checkbox id=check_all checked><div class=resource-hints-slider></div></label></td>';
-					html += '<td>'+data.data.rel+'</td>';
-					html += '<td>'+data.data.as+'</td>';
-					html += '<td>'+data.data.crossorigin+'</td>';
-					html += '<td>'+data.data.href+'</td>';
-					html += '<td>'+data.data.date+'</td>';
-					html += '</tr>';
-				
-					$('#table_data').prepend(html);					
-					
+				success: function (response) {
+					if ( ! response.success ) {
+						return;
+					}
+
+					var hint = response.data;
+					var row = document.createElement('tr');
+
+					// Status switch.
+					var cell = document.createElement('td');
+					var label = document.createElement('label');
+					label.className = 'resource-hints-switch';
+					var checkbox = document.createElement('input');
+					checkbox.type = 'checkbox';
+					checkbox.className = 'checkbox';
+					checkbox.name = 'checkbox';
+					checkbox.value = hint.id;
+					checkbox.checked = true;
+					var slider = document.createElement('div');
+					slider.className = 'resource-hints-slider';
+					label.appendChild(checkbox);
+					label.appendChild(slider);
+					cell.appendChild(label);
+					row.appendChild(cell);
+
+					// Text cells. textContent never parses HTML.
+					['rel', 'as', 'crossorigin', 'href', 'date'].forEach(function(key) {
+						var td = document.createElement('td');
+						td.textContent = hint[key];
+						row.appendChild(td);
+					});
+
+					document.getElementById('table_data').prepend(row);
 				}
 			})
 
