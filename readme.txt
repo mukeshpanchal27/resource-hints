@@ -23,7 +23,7 @@ With this plugin you can:
 * Set the `as` type of a `prefetch` hint.
 * Add `preload` hints for fonts, images, scripts, styles and fetch requests, with an optional MIME type and media query. Font preloads get `crossorigin="anonymous"` automatically.
 * Switch each hint on or off, or delete it.
-* Choose the mode and eagerness of core Speculative Loading, or turn it off. This needs WordPress 6.8 or later.
+* Choose the mode and eagerness of core Speculative Loading, or turn it off, and list paths that it should never load, such as `/cart/*`. This needs WordPress 6.8 or later.
 
 The plugin adds its hints through the core `wp_resource_hints` filter, and its preload hints through the core `wp_preload_resources` filter. Core escapes the output and prints each URL only once, even when core or another plugin adds the same hint.
 
@@ -79,7 +79,7 @@ The plugin deletes its hints, its Speculative Loading settings and its version o
 * Enhancement: Store hints in an option instead of a custom table. Existing hints move over automatically.
 * Enhancement: Delete hints from the admin screen.
 * Enhancement: Add preload hints through the core `wp_preload_resources` filter.
-* Enhancement: Add settings for the mode and eagerness of core Speculative Loading.
+* Enhancement: Add settings for the mode, eagerness and excluded paths of core Speculative Loading.
 * Deprecation: Remove the prerender option. Existing prerender hints still print, and the admin screen marks them as deprecated.
 * Enhancement: Load admin files only on the plugin screen, and no files on the front end.
 * Enhancement: Make all strings translatable.

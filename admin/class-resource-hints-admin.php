@@ -456,6 +456,15 @@ class Resource_Hints_Admin {
 						</select>
 					</td>
 				</tr>
+				<tr>
+					<th scope="row"><label for="resource-hints-speculation-exclude"><?php esc_html_e( 'Never load these paths', 'resource-hints' ); ?></label></th>
+					<td>
+						<textarea id="resource-hints-speculation-exclude" name="exclude_paths" rows="5" cols="50" class="code" aria-describedby="resource-hints-speculation-exclude-description"><?php echo esc_textarea( implode( "\n", $settings['exclude_paths'] ) ); ?></textarea>
+						<p class="description" id="resource-hints-speculation-exclude-description">
+							<?php esc_html_e( 'One path per line. Each path must start with a slash. Use * as a wildcard, for example /cart/* or /my-account/*. WordPress already never loads admin, login and file URLs this way.', 'resource-hints' ); ?>
+						</p>
+					</td>
+				</tr>
 			</table>
 			<?php submit_button( __( 'Save Speculative Loading settings', 'resource-hints' ) ); ?>
 		</form>
@@ -478,8 +487,10 @@ class Resource_Hints_Admin {
 
 		Resource_Hints_Speculation::save_settings(
 			array(
-				'mode'      => isset( $_POST['mode'] ) ? sanitize_key( wp_unslash( $_POST['mode'] ) ) : 'default',
-				'eagerness' => isset( $_POST['eagerness'] ) ? sanitize_key( wp_unslash( $_POST['eagerness'] ) ) : 'default',
+				'mode'          => isset( $_POST['mode'] ) ? sanitize_key( wp_unslash( $_POST['mode'] ) ) : 'default',
+				'eagerness'     => isset( $_POST['eagerness'] ) ? sanitize_key( wp_unslash( $_POST['eagerness'] ) ) : 'default',
+				// Resource_Hints_Speculation::sanitize_paths() cleans each line.
+				'exclude_paths' => isset( $_POST['exclude_paths'] ) ? sanitize_textarea_field( wp_unslash( $_POST['exclude_paths'] ) ) : '',
 			)
 		);
 
