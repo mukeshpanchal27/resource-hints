@@ -81,6 +81,5 @@ function run_resource_hints() {
 
 	$plugin = new Resource_Hints();
 	$plugin->run();
-
 }
 run_resource_hints();

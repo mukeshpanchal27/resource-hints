@@ -78,7 +78,6 @@ class Resource_Hints {
 		$this->set_locale();
 		$this->define_admin_hooks();
 		$this->define_public_hooks();
-
 	}
 
 	/**
@@ -103,31 +102,30 @@ class Resource_Hints {
 		 * The class responsible for orchestrating the actions and filters of the
 		 * core plugin.
 		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-resource-hints-loader.php';
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-resource-hints-loader.php';
 
 		/**
 		 * The class responsible for defining internationalization functionality
 		 * of the plugin.
 		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-resource-hints-i18n.php';
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-resource-hints-i18n.php';
 
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-resource-hints-activator.php';
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-resource-hints-activator.php';
 
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-resource-hints-repository.php';
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-resource-hints-repository.php';
 
 		/**
 		 * The class responsible for defining all actions that occur in the admin area.
 		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'admin/class-resource-hints-admin.php';
+		require_once plugin_dir_path( __DIR__ ) . 'admin/class-resource-hints-admin.php';
 
 		/**
 		 * The class responsible for defining all actions that occur in the public-facing
 		 * side of the site.
 		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'public/class-resource-hints-public.php';
+		require_once plugin_dir_path( __DIR__ ) . 'public/class-resource-hints-public.php';
 
 		$this->loader = new Resource_Hints_Loader();
-
 	}
 
 	/**
@@ -145,7 +143,6 @@ class Resource_Hints {
 
 		$this->loader->add_action( 'plugins_loaded', $plugin_i18n, 'load_plugin_textdomain' );
 		$this->loader->add_action( 'plugins_loaded', 'Resource_Hints_Activator', 'maybe_upgrade' );
-
 	}
 
 	/**
@@ -161,11 +158,10 @@ class Resource_Hints {
 
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_styles' );
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_scripts' );
-		
-		$this->loader->add_action( 'admin_menu', $plugin_admin, 'resource_hints_master_admin_menu_page' );
-		
 
-		$this->loader->add_action( 'wp_ajax_resource_hints_form', $plugin_admin ,'resource_hints_form' );
+		$this->loader->add_action( 'admin_menu', $plugin_admin, 'resource_hints_master_admin_menu_page' );
+
+		$this->loader->add_action( 'wp_ajax_resource_hints_form', $plugin_admin, 'resource_hints_form' );
 		$this->loader->add_action( 'wp_ajax_resource_hints_toggle', $plugin_admin, 'resource_hints_toggle' );
 		$this->loader->add_action( 'wp_ajax_resource_hints_delete', $plugin_admin, 'resource_hints_delete' );
 	}
@@ -182,7 +178,6 @@ class Resource_Hints {
 		$plugin_public = new Resource_Hints_Public( $this->get_plugin_name(), $this->get_version() );
 
 		$this->loader->add_filter( 'wp_resource_hints', $plugin_public, 'filter_resource_hints', 10, 2 );
-
 	}
 
 	/**
@@ -224,5 +219,4 @@ class Resource_Hints {
 	public function get_version() {
 		return $this->version;
 	}
-
 }

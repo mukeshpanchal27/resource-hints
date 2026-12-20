@@ -43,13 +43,13 @@ class Resource_Hints_Admin {
 	 * Initialize the class and set its properties.
 	 *
 	 * @since    1.0.0
-	 * @param      string    $plugin_name       The name of this plugin.
-	 * @param      string    $version    The version of this plugin.
+	 * @param      string $plugin_name       The name of this plugin.
+	 * @param      string $version    The version of this plugin.
 	 */
 	public function __construct( $plugin_name, $version ) {
 
 		$this->plugin_name = $plugin_name;
-		$this->version = $version;
+		$this->version     = $version;
 	}
 
 	/**
@@ -65,7 +65,7 @@ class Resource_Hints_Admin {
 	 * Registers the stylesheet for the plugin screen.
 	 *
 	 * @since    1.0.0
-	 * @param    string    $hook_suffix    The hook suffix of the current admin screen.
+	 * @param    string $hook_suffix    The hook suffix of the current admin screen.
 	 */
 	public function enqueue_styles( $hook_suffix ) {
 		if ( $hook_suffix !== $this->page_hook ) {
@@ -79,7 +79,7 @@ class Resource_Hints_Admin {
 	 * Registers the JavaScript for the plugin screen.
 	 *
 	 * @since    1.0.0
-	 * @param    string    $hook_suffix    The hook suffix of the current admin screen.
+	 * @param    string $hook_suffix    The hook suffix of the current admin screen.
 	 */
 	public function enqueue_scripts( $hook_suffix ) {
 		if ( $hook_suffix !== $this->page_hook ) {
@@ -109,11 +109,11 @@ class Resource_Hints_Admin {
 			'manage_options',
 			'resource_hints',
 			array( $this, 'resource_hints_callback' ),
-			'dashicons-admin-site',         
-		 );
+			'dashicons-admin-site',
+		);
 	}
 
-	
+
 	/**
 	 * Hint types the admin form accepts.
 	 *
@@ -291,15 +291,15 @@ class Resource_Hints_Admin {
 		wp_send_json_success( array( 'id' => $id ) );
 	}
 
-	function resource_hints_callback(){
+	function resource_hints_callback() {
 
-		$datalink = admin_url('admin-ajax.php');
-		
-	?>
+		$datalink = admin_url( 'admin-ajax.php' );
+
+		?>
 
 		<div class="wrap">
 
-			<form method="post" class="resource_hints_form" id="resource_hints_form_id" data-url="<?php echo esc_attr( $datalink);  ?>">
+			<form method="post" class="resource_hints_form" id="resource_hints_form_id" data-url="<?php echo esc_attr( $datalink ); ?>">
 				<?php wp_nonce_field( 'resource_hints_form', 'resource_hints_nonce' ); ?>
 				<div class="notice notice-error inline resource-hints-error" role="alert" hidden><p></p></div>
 
@@ -395,7 +395,6 @@ class Resource_Hints_Admin {
 
 		</div>										 
 
-	<?php
+		<?php
 	}
-
 }

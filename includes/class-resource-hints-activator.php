@@ -46,7 +46,6 @@ class Resource_Hints_Activator {
 	 * @since    1.0.0
 	 */
 	public static function activate() {
-
 	}
 
 	/**
@@ -123,5 +122,4 @@ class Resource_Hints_Activator {
 		$table_name = self::legacy_table_name();
 		return $table_name === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table_name ) ) );
 	}
-
 }
