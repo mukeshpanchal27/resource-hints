@@ -113,6 +113,8 @@ class Resource_Hints {
 
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-resource-hints-activator.php';
 
+		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-resource-hints-repository.php';
+
 		/**
 		 * The class responsible for defining all actions that occur in the admin area.
 		 */

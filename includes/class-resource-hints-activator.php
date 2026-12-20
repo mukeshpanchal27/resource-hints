@@ -28,7 +28,7 @@ class Resource_Hints_Activator {
 	 * @since 1.1.0
 	 * @var string
 	 */
-	const DB_VERSION = '1.1.0';
+	const DB_VERSION = '1.2.0';
 
 	/**
 	 * Name of the option that stores the data version of the site.
@@ -64,38 +64,64 @@ class Resource_Hints_Activator {
 		}
 
 		global $wpdb;
-		$table_name = $wpdb->prefix . 'resource_hints_table';
+		$table_name = self::legacy_table_name();
+		$has_table  = self::legacy_table_exists();
 
-		if ( version_compare( $version, '1.1.0', '<' ) ) {
+		if ( $has_table && version_compare( $version, '1.1.0', '<' ) ) {
 			// 1.0.0 saved crossorigin as "true" or "false", which browsers do not recognize.
 			$wpdb->query( "UPDATE `$table_name` SET crossorigin = 'anonymous' WHERE crossorigin = 'true'" );
 			$wpdb->query( "UPDATE `$table_name` SET crossorigin = '' WHERE crossorigin = 'false'" );
 		}
 
+		if ( $has_table && version_compare( $version, '1.2.0', '<' ) ) {
+			// 1.2.0 stores hints in an option. Copy the rows, then drop the table.
+			$rows  = (array) $wpdb->get_results( "SELECT * FROM `$table_name` ORDER BY id ASC" );
+			$hints = Resource_Hints_Repository::all();
+
+			foreach ( $rows as $row ) {
+				$hints[] = array(
+					'id'          => wp_generate_uuid4(),
+					'rel'         => $row->rel,
+					'href'        => $row->href,
+					'crossorigin' => $row->crossorigin,
+					'as'          => $row->as,
+					'enabled'     => '1' === (string) $row->status,
+					'created'     => $row->date,
+				);
+			}
+
+			// Keep the table when the copy fails, so no hint is lost.
+			if ( ! Resource_Hints_Repository::save( $hints ) ) {
+				return;
+			}
+
+			$wpdb->query( "DROP TABLE IF EXISTS `$table_name`" );
+		}
+
 		update_option( self::DB_VERSION_OPTION, self::DB_VERSION );
 	}
 
-
-	public static function resource_hints_master_create_db() {
-
+	/**
+	 * Returns the name of the table that versions before 1.2.0 used.
+	 *
+	 * @since 1.2.0
+	 * @return string The table name.
+	 */
+	public static function legacy_table_name() {
 		global $wpdb;
-		$charset_collate = $wpdb->get_charset_collate();
-		require_once( ABSPATH . '/wp-admin/includes/upgrade.php' );
+		return $wpdb->prefix . 'resource_hints_table';
+	}
 
-		//* Create the teams table
-		$table_name = $wpdb->prefix . 'resource_hints_table';
-		
-			$sql = "CREATE TABLE $table_name (
-				`id` int(11) NOT NULL AUTO_INCREMENT,
-				`rel` mediumtext NOT NULL,
-				`as` varchar(250) NOT NULL,
-				`crossorigin` varchar(250) NOT NULL,
-				`href` mediumtext NOT NULL,
-				`date` text NOT NULL,
-				`status` varchar(250) NOT NULL,
-				PRIMARY KEY  (id)
-			) $charset_collate;";
-		dbDelta( $sql );
+	/**
+	 * Checks whether the table from versions before 1.2.0 exists.
+	 *
+	 * @since 1.2.0
+	 * @return bool Whether the table exists.
+	 */
+	public static function legacy_table_exists() {
+		global $wpdb;
+		$table_name = self::legacy_table_name();
+		return $table_name === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table_name ) ) );
 	}
 
 }
