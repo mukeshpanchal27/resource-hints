@@ -23,6 +23,7 @@ With this plugin you can:
 * Set the `as` type of a `prefetch` hint.
 * Add `preload` hints for fonts, images, scripts, styles and fetch requests, with an optional MIME type and media query. Font preloads get `crossorigin="anonymous"` automatically.
 * Switch each hint on or off, or delete it.
+* Choose the mode and eagerness of core Speculative Loading, or turn it off. This needs WordPress 6.8 or later.
 
 The plugin adds its hints through the core `wp_resource_hints` filter, and its preload hints through the core `wp_preload_resources` filter. Core escapes the output and prints each URL only once, even when core or another plugin adds the same hint.
 
@@ -52,6 +53,8 @@ Fonts and other files loaded in CORS mode use a separate connection. For those o
 
 Browsers no longer do a full prerender for `<link rel="prerender">`, so the plugin no longer offers it. Since WordPress 6.8, core includes Speculative Loading, which prefetches or prerenders the next page with the Speculation Rules API.
 
+To prerender pages, set the Speculative Loading mode to "Prerender" on the plugin screen.
+
 If your site already has prerender hints, they still print, and the admin screen marks them as deprecated. Delete them when you no longer need them.
 
 = Does the plugin add hints on every page? =
@@ -60,7 +63,7 @@ Yes. Each active hint prints on every front-end page.
 
 = What happens to my hints when I delete the plugin? =
 
-The plugin deletes its option and its version option. It also drops the database table that versions before 1.2.0 used, if your site still has it. On multisite, it does this for each site.
+The plugin deletes its hints, its Speculative Loading settings and its version option. It also drops the database table that versions before 1.2.0 used, if your site still has it. On multisite, it does this for each site.
 
 == Changelog ==
 
@@ -76,6 +79,7 @@ The plugin deletes its option and its version option. It also drops the database
 * Enhancement: Store hints in an option instead of a custom table. Existing hints move over automatically.
 * Enhancement: Delete hints from the admin screen.
 * Enhancement: Add preload hints through the core `wp_preload_resources` filter.
+* Enhancement: Add settings for the mode and eagerness of core Speculative Loading.
 * Deprecation: Remove the prerender option. Existing prerender hints still print, and the admin screen marks them as deprecated.
 * Enhancement: Load admin files only on the plugin screen, and no files on the front end.
 * Enhancement: Make all strings translatable.

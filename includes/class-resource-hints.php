@@ -113,6 +113,8 @@ class Resource_Hints {
 
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-resource-hints-repository.php';
 
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-resource-hints-speculation.php';
+
 		/**
 		 * The class responsible for defining all actions that occur in the admin area.
 		 */
@@ -163,6 +165,7 @@ class Resource_Hints {
 		$this->loader->add_action( 'wp_ajax_resource_hints_form', $plugin_admin, 'resource_hints_form' );
 		$this->loader->add_action( 'wp_ajax_resource_hints_toggle', $plugin_admin, 'resource_hints_toggle' );
 		$this->loader->add_action( 'wp_ajax_resource_hints_delete', $plugin_admin, 'resource_hints_delete' );
+		$this->loader->add_action( 'admin_post_resource_hints_speculation', $plugin_admin, 'save_speculation_settings' );
 	}
 
 	/**
@@ -178,6 +181,7 @@ class Resource_Hints {
 
 		$this->loader->add_filter( 'wp_resource_hints', $plugin_public, 'filter_resource_hints', 10, 2 );
 		$this->loader->add_filter( 'wp_preload_resources', $plugin_public, 'filter_preload_resources' );
+		$this->loader->add_filter( 'wp_speculation_rules_configuration', 'Resource_Hints_Speculation', 'filter_configuration' );
 	}
 
 	/**
