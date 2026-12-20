@@ -133,7 +133,40 @@ class Resource_Hints_Admin {
         }
     }
 
-	function resource_hints_form(){
+	/**
+	 * Hint types the admin form accepts.
+	 *
+	 * @since 1.1.0
+	 * @var string[]
+	 */
+	const ALLOWED_RELS = array( 'dns-prefetch', 'preconnect', 'prefetch', 'prerender' );
+
+	/**
+	 * Values the admin form accepts for the as attribute of a prefetch hint.
+	 *
+	 * @since 1.1.0
+	 * @var string[]
+	 */
+	const ALLOWED_AS = array( 'style', 'script', 'image' );
+
+	/**
+	 * Values the admin form accepts for the crossorigin attribute.
+	 *
+	 * An empty string means the attribute is not printed.
+	 *
+	 * @since 1.1.0
+	 * @var string[]
+	 */
+	const ALLOWED_CROSSORIGIN = array( '', 'anonymous', 'use-credentials' );
+
+	/**
+	 * Saves a new hint.
+	 *
+	 * Handles the resource_hints_form AJAX action.
+	 *
+	 * @since 1.0.0
+	 */
+	public function resource_hints_form() {
 
 		check_ajax_referer( 'resource_hints_form', 'nonce' );
 
@@ -144,48 +177,65 @@ class Resource_Hints_Admin {
 			);
 		}
 
-		global $wpdb; 
-		$table_name = $wpdb->prefix . 'resource_hints_table';  
-		$rel = sanitize_text_field ($_POST['rel']);        
-		$as = sanitize_text_field ($_POST['as']);
-		$crossorigin =sanitize_text_field ($_POST['crossorigin']);
-		$href = sanitize_text_field ($_POST['href']);         
-		$date = date("y-m-d");
-		
-		if( "As" == $as || "Crossorigin" == $crossorigin ){
-			$as = "";
-			$crossorigin = "";
+		$rel         = isset( $_POST['rel'] ) ? sanitize_key( wp_unslash( $_POST['rel'] ) ) : '';
+		$as          = isset( $_POST['as'] ) ? sanitize_key( wp_unslash( $_POST['as'] ) ) : '';
+		$crossorigin = isset( $_POST['crossorigin'] ) ? sanitize_key( wp_unslash( $_POST['crossorigin'] ) ) : '';
+		$href        = isset( $_POST['href'] ) ? esc_url_raw( trim( wp_unslash( $_POST['href'] ) ), array( 'http', 'https' ) ) : '';
+
+		if ( ! in_array( $rel, self::ALLOWED_RELS, true ) ) {
+			$this->send_validation_error( __( 'Choose a hint type.', 'resource-hints' ) );
 		}
 
-		$a = $wpdb->insert($table_name, array(				
-			'rel' => $rel,
-			"as" => $as,  
-			"crossorigin" => $crossorigin,
-			"href" =>$href,  
-			"date" =>$date, 
-			"status" => 1,        															
-		));
+		if ( '' === $href ) {
+			$this->send_validation_error( __( 'Enter a full URL that starts with http:// or https://.', 'resource-hints' ) );
+		}
 
-		if ( false === $a ) {
+		// Only prefetch hints use the as attribute.
+		if ( 'prefetch' !== $rel ) {
+			$as = '';
+		} elseif ( '' !== $as && ! in_array( $as, self::ALLOWED_AS, true ) ) {
+			$this->send_validation_error( __( 'Choose a valid "as" value.', 'resource-hints' ) );
+		}
+
+		// Only preconnect and prefetch hints use the crossorigin attribute.
+		if ( ! in_array( $rel, array( 'preconnect', 'prefetch' ), true ) ) {
+			$crossorigin = '';
+		} elseif ( ! in_array( $crossorigin, self::ALLOWED_CROSSORIGIN, true ) ) {
+			$this->send_validation_error( __( 'Choose a valid crossorigin value.', 'resource-hints' ) );
+		}
+
+		global $wpdb;
+		$hint = array(
+			'rel'         => $rel,
+			'as'          => $as,
+			'crossorigin' => $crossorigin,
+			'href'        => $href,
+			'date'        => current_time( 'mysql' ),
+			'status'      => 1,
+		);
+
+		$inserted = $wpdb->insert( $wpdb->prefix . 'resource_hints_table', $hint );
+
+		if ( false === $inserted ) {
 			wp_send_json_error(
 				array( 'message' => __( 'The resource hint could not be saved.', 'resource-hints' ) ),
 				500
 			);
 		}
 
-		$final_data = array( 
-			'id' => $wpdb->insert_id,
-			'rel' =>$rel,
-			'as' =>$as,
-			'crossorigin' =>$crossorigin,
-			'href' =>$href,
-			'date' =>$date,
-			'status' => 1,
-		);
-		       
-		wp_send_json_success($final_data);
-		wp_die();
-		
+		$hint['id'] = $wpdb->insert_id;
+
+		wp_send_json_success( $hint );
+	}
+
+	/**
+	 * Sends a 400 JSON error with a message for the admin form, and stops.
+	 *
+	 * @since 1.1.0
+	 * @param string $message The message to show.
+	 */
+	private function send_validation_error( $message ) {
+		wp_send_json_error( array( 'message' => $message ), 400 );
 	}
 
 	/**
@@ -250,6 +300,7 @@ class Resource_Hints_Admin {
 
 			<form method="post" class="resource_hints_form" id="resource_hints_form_id" data-url="<?php echo esc_attr( $datalink);  ?>">
 				<?php wp_nonce_field( 'resource_hints_form', 'resource_hints_nonce' ); ?>
+				<div class="notice notice-error inline resource-hints-error" role="alert" hidden><p></p></div>
 
 				<div class="form-row align-items-center">
 
@@ -257,7 +308,7 @@ class Resource_Hints_Admin {
 
 						<div class="resource_hints_select">
 							<select  id="rel" name="rel" class="resource_hints_selected">
-								<option selected> <?php _e( 'Rel' ); ?></option>
+								<option value="" selected> <?php _e( 'Rel' ); ?></option>
 								<option value="dns-prefetch"> <?php _e( 'dns-prefetch' ); ?></option>
 								<option value="preconnect"> <?php _e( 'preconnect' ); ?></option>
 								<option value="prefetch"> <?php _e( 'prefetch' ); ?></option>
@@ -267,7 +318,7 @@ class Resource_Hints_Admin {
 
 						<div class="resource_hints_select" id="as">
 							<select name="as" class="resource_hints_selected">
-								<option selected><?php _e( 'As' ); ?> </option>
+								<option value="" selected><?php _e( 'As' ); ?> </option>
 								<option value="style"> <?php _e( 'style' ); ?></option>
 								<option value="script"> <?php _e( 'script' ); ?> </option>
 								<option value="image"> <?php _e( 'image' ); ?> </option>
@@ -276,9 +327,9 @@ class Resource_Hints_Admin {
 
 						<div  class="resource_hints_select" id="crossorigin" >
 							<select name="crossorigin"  class="resource_hints_selected">
-								<option selected><?php _e( 'Crossorigin' ); ?></option>
-								<option value="true"><?php _e( 'true' ); ?></option>
-								<option value="false"><?php _e( 'false' ); ?> </option>
+								<option value="" selected><?php _e( 'Crossorigin' ); ?></option>
+								<option value="anonymous">anonymous</option>
+								<option value="use-credentials">use-credentials</option>
 							</select>
 						</div>
 						
