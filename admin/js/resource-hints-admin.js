@@ -65,6 +65,158 @@
 	});
 	
 
+	/**
+	 * Adds a saved hint to the top of the hints table.
+	 *
+	 * @param {Object} hint The hint from an AJAX response.
+	 */
+	function addHintRow( hint ) {
+		var row = document.createElement('tr');
+
+		// Status switch.
+		var cell = document.createElement('td');
+		var label = document.createElement('label');
+		label.className = 'resource-hints-switch';
+		var checkbox = document.createElement('input');
+		checkbox.type = 'checkbox';
+		checkbox.className = 'checkbox';
+		checkbox.name = 'checkbox';
+		checkbox.value = hint.id;
+		checkbox.checked = true;
+		var slider = document.createElement('div');
+		slider.className = 'resource-hints-slider';
+		label.appendChild(checkbox);
+		label.appendChild(slider);
+		cell.appendChild(label);
+		row.appendChild(cell);
+
+		// Text cells. textContent never parses HTML.
+		['rel', 'as', 'crossorigin', 'href', 'type', 'media', 'load_on', 'created'].forEach(function(key) {
+			var td = document.createElement('td');
+			td.textContent = 'load_on' === key ? resourceHintsAdmin.loadOn[ hint.load_on ] : hint[key];
+			row.appendChild(td);
+		});
+
+		// Delete button.
+		var actions = document.createElement('td');
+		var del = document.createElement('button');
+		del.type = 'button';
+		del.className = 'button-link button-link-delete resource-hints-delete';
+		del.dataset.id = hint.id;
+		del.textContent = resourceHintsAdmin.i18n.delete;
+		actions.appendChild(del);
+		row.appendChild(actions);
+
+		document.getElementById('table_data').prepend(row);
+	}
+
+	/**
+	 * Posts an AJAX action with the plugin nonce.
+	 *
+	 * @param {string} action The action name.
+	 * @param {Object} data   More POST fields.
+	 * @return {jqXHR} The request.
+	 */
+	function post( action, data ) {
+		var form = document.getElementById('resource_hints_form_id');
+
+		return $.post( form.dataset.url, $.extend( {
+			action: action,
+			nonce: form.querySelector('[name="resource_hints_nonce"]').value
+		}, data ) );
+	}
+
+	/**
+	 * Returns the error message of a failed AJAX request.
+	 *
+	 * @param {jqXHR}  xhr      The request.
+	 * @param {string} fallback Message to use when the response has none.
+	 * @return {string} The message.
+	 */
+	function errorMessage( xhr, fallback ) {
+		return xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message
+			? xhr.responseJSON.data.message
+			: fallback;
+	}
+
+	/**
+	 * Scans the front page and lists the suggested preconnect hints.
+	 *
+	 * @param {boolean} refresh Whether to scan again instead of using the last scan.
+	 */
+	function scan( refresh ) {
+		var status = document.getElementById('resource-hints-scan-status');
+		var error = document.getElementById('resource-hints-scan-error');
+		var table = document.getElementById('resource-hints-suggestions-table');
+		var buttons = $('#resource-hints-scan, #resource-hints-rescan');
+
+		error.hidden = true;
+		status.textContent = resourceHintsAdmin.i18n.scanning;
+		buttons.prop('disabled', true);
+
+		post( 'resource_hints_scan', { refresh: refresh ? 1 : 0 } ).done( function( response ) {
+			var tbody = table.querySelector('tbody');
+			tbody.textContent = '';
+
+			response.data.suggestions.forEach( function( suggestion ) {
+				var row = document.createElement('tr');
+				var origin = document.createElement('td');
+				origin.textContent = suggestion.origin;
+				var types = document.createElement('td');
+				types.textContent = suggestion.types.join(', ');
+				var actions = document.createElement('td');
+				var add = document.createElement('button');
+				add.type = 'button';
+				add.className = 'button button-small resource-hints-add-suggestion';
+				add.textContent = resourceHintsAdmin.i18n.addPreconnect;
+				add.dataset.origin = suggestion.origin;
+				add.dataset.crossorigin = suggestion.crossorigin;
+				actions.appendChild(add);
+				row.appendChild(origin);
+				row.appendChild(types);
+				row.appendChild(actions);
+				tbody.appendChild(row);
+			} );
+
+			table.hidden = 0 === response.data.suggestions.length;
+			status.textContent = resourceHintsAdmin.i18n.scannedAt.replace( '%s', response.data.scanned_at ) +
+				( response.data.suggestions.length ? '' : ' ' + resourceHintsAdmin.i18n.noSuggestions );
+			document.getElementById('resource-hints-rescan').hidden = false;
+		} ).fail( function( xhr ) {
+			status.textContent = '';
+			error.querySelector('p').textContent = errorMessage( xhr, resourceHintsAdmin.i18n.scanFailed );
+			error.hidden = false;
+		} ).always( function() {
+			buttons.prop('disabled', false);
+		} );
+	}
+
+	$(document).on('click', '#resource-hints-scan', function() {
+		scan( false );
+	});
+
+	$(document).on('click', '#resource-hints-rescan', function() {
+		scan( true );
+	});
+
+	$(document).on('click', '.resource-hints-add-suggestion', function() {
+		var button = this;
+		button.disabled = true;
+
+		post( 'resource_hints_form', {
+			rel: 'preconnect',
+			href: button.dataset.origin,
+			crossorigin: button.dataset.crossorigin,
+			load_on: 'all'
+		} ).done( function( response ) {
+			addHintRow( response.data );
+			$(button).closest('tr').remove();
+		} ).fail( function( xhr ) {
+			button.disabled = false;
+			window.alert( errorMessage( xhr, resourceHintsAdmin.i18n.saveFailed ) );
+		} );
+	});
+
 	document.addEventListener('DOMContentLoaded',function(){
 		let resource_hints_form_id = document.getElementById('resource_hints_form_id');
 		
@@ -102,45 +254,7 @@
 					}
 
 					resource_hints_form_id.querySelector('.resource-hints-error').hidden = true;
-
-					var hint = response.data;
-					var row = document.createElement('tr');
-
-					// Status switch.
-					var cell = document.createElement('td');
-					var label = document.createElement('label');
-					label.className = 'resource-hints-switch';
-					var checkbox = document.createElement('input');
-					checkbox.type = 'checkbox';
-					checkbox.className = 'checkbox';
-					checkbox.name = 'checkbox';
-					checkbox.value = hint.id;
-					checkbox.checked = true;
-					var slider = document.createElement('div');
-					slider.className = 'resource-hints-slider';
-					label.appendChild(checkbox);
-					label.appendChild(slider);
-					cell.appendChild(label);
-					row.appendChild(cell);
-
-					// Text cells. textContent never parses HTML.
-					['rel', 'as', 'crossorigin', 'href', 'type', 'media', 'load_on', 'created'].forEach(function(key) {
-						var td = document.createElement('td');
-						td.textContent = 'load_on' === key ? resourceHintsAdmin.loadOn[ hint.load_on ] : hint[key];
-						row.appendChild(td);
-					});
-
-					// Delete button.
-					var actions = document.createElement('td');
-					var del = document.createElement('button');
-					del.type = 'button';
-					del.className = 'button-link button-link-delete resource-hints-delete';
-					del.dataset.id = hint.id;
-					del.textContent = resourceHintsAdmin.i18n.delete;
-					actions.appendChild(del);
-					row.appendChild(actions);
-
-					document.getElementById('table_data').prepend(row);
+					addHintRow( response.data );
 				}
 			})
 

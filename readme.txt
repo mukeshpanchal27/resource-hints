@@ -24,6 +24,7 @@ With this plugin you can:
 * Add `preload` hints for fonts, images, scripts, styles and fetch requests, with an optional MIME type and media query. Font preloads get `crossorigin="anonymous"` automatically.
 * Load a hint on all pages, or only on the front page, single posts, pages, or archives and the blog page.
 * Switch each hint on or off, or delete it.
+* Scan the front page for the other sites it loads files from, and add a suggested preconnect hint with one click. This needs WordPress 6.2 or later.
 * Choose the mode and eagerness of core Speculative Loading, or turn it off, and list paths that it should never load, such as `/cart/*`. This needs WordPress 6.8 or later.
 
 The plugin adds its hints through the core `wp_resource_hints` filter, and its preload hints through the core `wp_preload_resources` filter. Core escapes the output and prints each URL only once, even when core or another plugin adds the same hint.
@@ -45,6 +46,12 @@ The plugin stores all hints in one option. It adds no database table and runs no
 * **preconnect** looks up the address and also opens the connection, including TLS. Use it for the few third-party origins that the page needs right away, such as a font or CDN host. Each preconnect uses resources, so keep the list short.
 * **prefetch** downloads a file that the next page will probably need, at low priority.
 * **preload** downloads a file that the current page needs soon, at high priority. Use it for a few important files that the browser finds late, such as a web font or the main image. A preload that the page does not use wastes bandwidth.
+
+= Which origins should I preconnect to? =
+
+Select **Scan front page** on the plugin screen. The plugin lists each other site that the front page loads scripts, styles, fonts or images from, and leaves out origins that already have a hint. Add a preconnect hint only for the few origins that the page needs early, such as a font host. The plugin keeps the scan for one hour. Select **Scan again** to scan right away.
+
+The scan loads your front page from your own server. Some hosts block these requests. If the scan fails, the plugin shows the error.
 
 = When do I need crossorigin on a preconnect hint? =
 
@@ -82,6 +89,7 @@ The plugin deletes its hints, its Speculative Loading settings and its version o
 * Enhancement: Add preload hints through the core `wp_preload_resources` filter.
 * Enhancement: Add settings for the mode, eagerness and excluded paths of core Speculative Loading.
 * Enhancement: Restrict a hint to one kind of page.
+* Enhancement: Suggest preconnect hints for the other sites that the front page loads files from.
 * Deprecation: Remove the prerender option. Existing prerender hints still print, and the admin screen marks them as deprecated.
 * Enhancement: Load admin files only on the plugin screen, and no files on the front end.
 * Enhancement: Make all strings translatable.
