@@ -91,12 +91,13 @@ class Resource_Hints_Admin {
 			$this->plugin_name,
 			'resourceHintsAdmin',
 			array(
-				'i18n' => array(
+				'i18n'   => array(
 					'confirmDelete' => __( 'Delete this resource hint?', 'resource-hints' ),
 					'deleteFailed'  => __( 'The resource hint could not be deleted.', 'resource-hints' ),
 					'saveFailed'    => __( 'The resource hint could not be saved.', 'resource-hints' ),
 					'delete'        => __( 'Delete', 'resource-hints' ),
 				),
+				'loadOn' => $this->get_load_on_labels(),
 			)
 		);
 	}
@@ -176,6 +177,7 @@ class Resource_Hints_Admin {
 		$href        = isset( $_POST['href'] ) ? esc_url_raw( sanitize_text_field( wp_unslash( $_POST['href'] ) ), array( 'http', 'https' ) ) : '';
 		$type        = isset( $_POST['type'] ) ? strtolower( sanitize_text_field( wp_unslash( $_POST['type'] ) ) ) : '';
 		$media       = isset( $_POST['media'] ) ? sanitize_text_field( wp_unslash( $_POST['media'] ) ) : '';
+		$load_on     = isset( $_POST['load_on'] ) && '' !== $_POST['load_on'] ? sanitize_key( wp_unslash( $_POST['load_on'] ) ) : 'all';
 
 		if ( ! in_array( $rel, self::ALLOWED_RELS, true ) ) {
 			$this->send_validation_error( __( 'Choose a hint type.', 'resource-hints' ) );
@@ -216,6 +218,10 @@ class Resource_Hints_Admin {
 			$this->send_validation_error( __( 'Enter a valid MIME type, such as font/woff2, or leave it empty.', 'resource-hints' ) );
 		}
 
+		if ( ! in_array( $load_on, Resource_Hints_Repository::LOAD_ON, true ) ) {
+			$this->send_validation_error( __( 'Choose where the hint loads.', 'resource-hints' ) );
+		}
+
 		$hint = Resource_Hints_Repository::add(
 			array(
 				'rel'         => $rel,
@@ -224,6 +230,7 @@ class Resource_Hints_Admin {
 				'href'        => $href,
 				'type'        => $type,
 				'media'       => $media,
+				'load_on'     => $load_on,
 			)
 		);
 
@@ -322,6 +329,22 @@ class Resource_Hints_Admin {
 		}
 
 		wp_send_json_success( array( 'id' => $id ) );
+	}
+
+	/**
+	 * Returns the labels of the page types a hint can load on.
+	 *
+	 * @since 1.2.0
+	 * @return string[] Labels, keyed by the values in Resource_Hints_Repository::LOAD_ON.
+	 */
+	private function get_load_on_labels() {
+		return array(
+			'all'        => __( 'All pages', 'resource-hints' ),
+			'front_page' => __( 'Front page', 'resource-hints' ),
+			'single'     => __( 'Single posts', 'resource-hints' ),
+			'page'       => __( 'Pages', 'resource-hints' ),
+			'archive'    => __( 'Archives and the blog page', 'resource-hints' ),
+		);
 	}
 
 	/**
@@ -549,6 +572,14 @@ class Resource_Hints_Admin {
 							</select>
 						</div>
 
+						<div class="resource_hints_select" id="load-on">
+							<select name="load_on" class="resource_hints_selected" aria-label="<?php esc_attr_e( 'Load on', 'resource-hints' ); ?>">
+								<?php foreach ( $this->get_load_on_labels() as $value => $label ) : ?>
+									<option value="<?php echo esc_attr( $value ); ?>"><?php echo esc_html( $label ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</div>
+
 						<div class="resource_hints_select" id="preload-fields">
 							<input type="text" name="type" class="resource_hints_form_input" placeholder="<?php esc_attr_e( 'MIME type, such as font/woff2 (optional)', 'resource-hints' ); ?>" aria-label="<?php esc_attr_e( 'MIME type', 'resource-hints' ); ?>">
 							<input type="text" name="media" class="resource_hints_form_input" placeholder="<?php esc_attr_e( 'Media query (optional)', 'resource-hints' ); ?>" aria-label="<?php esc_attr_e( 'Media query', 'resource-hints' ); ?>">
@@ -578,6 +609,7 @@ class Resource_Hints_Admin {
 									<th scope="col"><?php esc_html_e( 'URL', 'resource-hints' ); ?></th>
 									<th scope="col"><?php esc_html_e( 'MIME type', 'resource-hints' ); ?></th>
 									<th scope="col"><?php esc_html_e( 'Media', 'resource-hints' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Load on', 'resource-hints' ); ?></th>
 									<th scope="col"><?php esc_html_e( 'Date', 'resource-hints' ); ?></th>
 									<th scope="col"><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'resource-hints' ); ?></span></th>
 								</tr>
@@ -606,6 +638,7 @@ class Resource_Hints_Admin {
 									<td><?php echo esc_html( $hint['href'] ); ?></td>
 									<td><?php echo esc_html( $hint['type'] ); ?></td>
 									<td><?php echo esc_html( $hint['media'] ); ?></td>
+									<td><?php echo esc_html( $this->get_load_on_labels()[ $hint['load_on'] ] ); ?></td>
 									<td><?php echo esc_html( $hint['created'] ); ?></td>
 									<td>
 										<button type="button" class="button-link button-link-delete resource-hints-delete" data-id="<?php echo esc_attr( $hint['id'] ); ?>">

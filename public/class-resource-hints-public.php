@@ -64,7 +64,7 @@ class Resource_Hints_Public {
 	 * @return array The URLs with the saved hints added.
 	 */
 	public function filter_resource_hints( $urls, $relation_type ) {
-		foreach ( Resource_Hints_Repository::active() as $hint ) {
+		foreach ( $this->get_hints_for_current_page() as $hint ) {
 			if ( $hint['rel'] !== $relation_type ) {
 				continue;
 			}
@@ -101,7 +101,7 @@ class Resource_Hints_Public {
 			$resources = array();
 		}
 
-		foreach ( Resource_Hints_Repository::active() as $hint ) {
+		foreach ( $this->get_hints_for_current_page() as $hint ) {
 			if ( 'preload' !== $hint['rel'] || '' === $hint['as'] ) {
 				continue;
 			}
@@ -125,5 +125,15 @@ class Resource_Hints_Public {
 		}
 
 		return $resources;
+	}
+
+	/**
+	 * Returns the active hints that apply to the current page.
+	 *
+	 * @since 1.2.0
+	 * @return array[] The hints.
+	 */
+	private function get_hints_for_current_page() {
+		return array_filter( Resource_Hints_Repository::active(), array( 'Resource_Hints_Repository', 'applies_to_current_page' ) );
 	}
 }

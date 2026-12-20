@@ -22,6 +22,7 @@ With this plugin you can:
 * Set the `crossorigin` mode of a `preconnect` or `prefetch` hint.
 * Set the `as` type of a `prefetch` hint.
 * Add `preload` hints for fonts, images, scripts, styles and fetch requests, with an optional MIME type and media query. Font preloads get `crossorigin="anonymous"` automatically.
+* Load a hint on all pages, or only on the front page, single posts, pages, or archives and the blog page.
 * Switch each hint on or off, or delete it.
 * Choose the mode and eagerness of core Speculative Loading, or turn it off, and list paths that it should never load, such as `/cart/*`. This needs WordPress 6.8 or later.
 
@@ -59,7 +60,7 @@ If your site already has prerender hints, they still print, and the admin screen
 
 = Does the plugin add hints on every page? =
 
-Yes. Each active hint prints on every front-end page.
+By default, yes. When you add a hint, you can choose to load it only on the front page, on single posts, on pages, or on archives and the blog page. A hint that a page does not use wastes bandwidth, so restrict hints that only one kind of page needs.
 
 = What happens to my hints when I delete the plugin? =
 
@@ -80,6 +81,7 @@ The plugin deletes its hints, its Speculative Loading settings and its version o
 * Enhancement: Delete hints from the admin screen.
 * Enhancement: Add preload hints through the core `wp_preload_resources` filter.
 * Enhancement: Add settings for the mode, eagerness and excluded paths of core Speculative Loading.
+* Enhancement: Restrict a hint to one kind of page.
 * Deprecation: Remove the prerender option. Existing prerender hints still print, and the admin screen marks them as deprecated.
 * Enhancement: Load admin files only on the plugin screen, and no files on the front end.
 * Enhancement: Make all strings translatable.

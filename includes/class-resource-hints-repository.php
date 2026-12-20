@@ -20,6 +20,7 @@
  * - as          (string) Empty, or the as value of a prefetch or preload hint.
  * - type        (string) Empty, or the MIME type of a preload hint.
  * - media       (string) Empty, or the media query of a preload hint.
+ * - load_on     (string) The page type the hint prints on. One of the keys of LOAD_ON.
  * - enabled     (bool)   Whether the hint is printed.
  * - created     (string) Date and time in the MySQL format, in the site time zone.
  *
@@ -36,6 +37,14 @@ class Resource_Hints_Repository {
 	 * @var string
 	 */
 	const OPTION = 'resource_hints';
+
+	/**
+	 * Page types a hint can be restricted to. applies_to_current_page() checks each one.
+	 *
+	 * @since 1.2.0
+	 * @var string[]
+	 */
+	const LOAD_ON = array( 'all', 'front_page', 'single', 'page', 'archive' );
 
 	/**
 	 * Returns all hints, in the order they were added.
@@ -68,6 +77,30 @@ class Resource_Hints_Repository {
 				}
 			)
 		);
+	}
+
+	/**
+	 * Checks whether a hint should print on the current page.
+	 *
+	 * Uses conditional tags, so call it only after the main query runs, such as in wp_head.
+	 *
+	 * @since 1.2.0
+	 * @param array $hint The hint.
+	 * @return bool Whether the hint applies to the current page.
+	 */
+	public static function applies_to_current_page( array $hint ) {
+		switch ( isset( $hint['load_on'] ) ? $hint['load_on'] : 'all' ) {
+			case 'front_page':
+				return is_front_page();
+			case 'single':
+				return is_single();
+			case 'page':
+				return is_page();
+			case 'archive':
+				return is_archive() || is_home();
+			default:
+				return true;
+		}
 	}
 
 	/**
@@ -200,6 +233,7 @@ class Resource_Hints_Repository {
 			'as'          => isset( $hint['as'] ) ? (string) $hint['as'] : '',
 			'type'        => isset( $hint['type'] ) ? (string) $hint['type'] : '',
 			'media'       => isset( $hint['media'] ) ? (string) $hint['media'] : '',
+			'load_on'     => isset( $hint['load_on'] ) && in_array( $hint['load_on'], self::LOAD_ON, true ) ? $hint['load_on'] : 'all',
 			'enabled'     => ! empty( $hint['enabled'] ),
 			'created'     => isset( $hint['created'] ) ? (string) $hint['created'] : '',
 		);
