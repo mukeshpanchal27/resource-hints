@@ -65,3 +65,7 @@ composer test
 ```
 
 GitHub Actions runs the tests on every pull request.
+
+## Plugin Check
+
+GitHub Actions builds the plugin zip with `wp dist-archive` and runs [Plugin Check](https://wordpress.org/plugins/plugin-check/) on it, on every pull request. `.distignore` lists the development files that the zip leaves out. When you add a development file or folder, add it to `.distignore` too.
