@@ -79,8 +79,9 @@ class Test_Resource_Hints_Speculation extends WP_UnitTestCase {
 	public function test_unknown_values_become_default() {
 		$this->assertSame(
 			array(
-				'mode'      => 'default',
-				'eagerness' => 'default',
+				'mode'          => 'default',
+				'eagerness'     => 'default',
+				'exclude_paths' => array(),
 			),
 			Resource_Hints_Speculation::sanitize(
 				array(
@@ -88,6 +89,31 @@ class Test_Resource_Hints_Speculation extends WP_UnitTestCase {
 					'eagerness' => 'immediate',
 				)
 			)
+		);
+	}
+
+	public function test_sanitize_paths_keeps_only_paths_that_start_with_a_slash() {
+		$this->assertSame(
+			array( '/cart/*', '/checkout/' ),
+			Resource_Hints_Speculation::sanitize_paths( "/cart/*\r\n\ncheckout\n/checkout/\n  /my account/  \n/cart/*\nhttps://example.com/x" )
+		);
+	}
+
+	public function test_exclude_paths_are_added_to_the_speculation_rules() {
+		Resource_Hints_Speculation::save_settings( array( 'exclude_paths' => "/cart/*\n/checkout/" ) );
+
+		$rules = wp_json_encode( wp_get_speculation_rules() );
+
+		$this->assertStringContainsString( 'cart', $rules );
+		$this->assertStringContainsString( 'checkout', $rules );
+	}
+
+	public function test_exclude_paths_filter_keeps_paths_from_other_code() {
+		Resource_Hints_Speculation::save_settings( array( 'exclude_paths' => '/cart/*' ) );
+
+		$this->assertSame(
+			array( '/other/*', '/cart/*' ),
+			apply_filters( 'wp_speculation_rules_href_exclude_paths', array( '/other/*' ), 'prefetch' )
 		);
 	}
 }

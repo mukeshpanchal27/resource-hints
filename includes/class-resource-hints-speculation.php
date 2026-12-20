@@ -71,7 +71,7 @@ class Resource_Hints_Speculation {
 	 * Returns the saved settings.
 	 *
 	 * @since 1.2.0
-	 * @return array{mode: string, eagerness: string} The settings.
+	 * @return array{mode: string, eagerness: string, exclude_paths: string[]} The settings.
 	 */
 	public static function get_settings() {
 		$settings = get_option( self::OPTION, array() );
@@ -83,8 +83,8 @@ class Resource_Hints_Speculation {
 	 * Saves the settings.
 	 *
 	 * @since 1.2.0
-	 * @param array $settings The settings, with mode and eagerness keys.
-	 * @return array{mode: string, eagerness: string} The saved settings.
+	 * @param array $settings The settings, with mode, eagerness and exclude_paths keys.
+	 * @return array{mode: string, eagerness: string, exclude_paths: string[]} The saved settings.
 	 */
 	public static function save_settings( array $settings ) {
 		$settings = self::sanitize( $settings );
@@ -94,20 +94,78 @@ class Resource_Hints_Speculation {
 	}
 
 	/**
-	 * Replaces unknown values with "default".
+	 * Replaces unknown values with "default", and removes invalid exclusion paths.
 	 *
 	 * @since 1.2.0
 	 * @param array $settings The settings.
-	 * @return array{mode: string, eagerness: string} The settings.
+	 * @return array{mode: string, eagerness: string, exclude_paths: string[]} The settings.
 	 */
 	public static function sanitize( array $settings ) {
 		$mode      = isset( $settings['mode'] ) ? (string) $settings['mode'] : 'default';
 		$eagerness = isset( $settings['eagerness'] ) ? (string) $settings['eagerness'] : 'default';
+		$paths     = isset( $settings['exclude_paths'] ) ? $settings['exclude_paths'] : array();
 
 		return array(
-			'mode'      => in_array( $mode, self::MODES, true ) ? $mode : 'default',
-			'eagerness' => in_array( $eagerness, self::EAGERNESS, true ) ? $eagerness : 'default',
+			'mode'          => in_array( $mode, self::MODES, true ) ? $mode : 'default',
+			'eagerness'     => in_array( $eagerness, self::EAGERNESS, true ) ? $eagerness : 'default',
+			'exclude_paths' => self::sanitize_paths( $paths ),
 		);
+	}
+
+	/**
+	 * Cleans a list of exclusion path patterns.
+	 *
+	 * Keeps each pattern that starts with a slash, such as /cart/*, and drops empty lines,
+	 * lines with spaces inside, other lines and duplicates.
+	 *
+	 * @since 1.2.0
+	 * @param string|string[] $paths A list of patterns, or text with one pattern per line.
+	 * @return string[] The patterns.
+	 */
+	public static function sanitize_paths( $paths ) {
+		if ( is_string( $paths ) ) {
+			$paths = preg_split( '/\r\n|\r|\n/', $paths );
+		}
+
+		if ( ! is_array( $paths ) ) {
+			return array();
+		}
+
+		$clean = array();
+
+		foreach ( $paths as $path ) {
+			if ( ! is_string( $path ) ) {
+				continue;
+			}
+
+			// sanitize_text_field() also trims the line.
+			$path = sanitize_text_field( $path );
+
+			// Spaces are not valid in a URL path, so a line with a space is not a path.
+			if ( '' !== $path && '/' === $path[0] && ! preg_match( '/\s/', $path ) ) {
+				$clean[] = $path;
+			}
+		}
+
+		return array_values( array_unique( $clean ) );
+	}
+
+	/**
+	 * Adds the saved exclusion paths to the paths that core never prefetches or prerenders.
+	 *
+	 * Filters wp_speculation_rules_href_exclude_paths. Core makes each path relative to the
+	 * home URL and removes duplicates.
+	 *
+	 * @since 1.2.0
+	 * @param string[] $paths The path patterns to exclude.
+	 * @return string[] The patterns with the saved ones added.
+	 */
+	public static function filter_exclude_paths( $paths ) {
+		if ( self::is_standalone_plugin_active() ) {
+			return $paths;
+		}
+
+		return array_merge( (array) $paths, self::get_settings()['exclude_paths'] );
 	}
 
 	/**

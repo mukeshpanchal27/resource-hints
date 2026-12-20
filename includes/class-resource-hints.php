@@ -182,6 +182,7 @@ class Resource_Hints {
 		$this->loader->add_filter( 'wp_resource_hints', $plugin_public, 'filter_resource_hints', 10, 2 );
 		$this->loader->add_filter( 'wp_preload_resources', $plugin_public, 'filter_preload_resources' );
 		$this->loader->add_filter( 'wp_speculation_rules_configuration', 'Resource_Hints_Speculation', 'filter_configuration' );
+		$this->loader->add_filter( 'wp_speculation_rules_href_exclude_paths', 'Resource_Hints_Speculation', 'filter_exclude_paths' );
 	}
 
 	/**
