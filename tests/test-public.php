@@ -133,4 +133,74 @@ class Test_Resource_Hints_Public extends WP_UnitTestCase {
 
 		$this->assertSame( 1, substr_count( $this->get_printed_hints(), 'twice.example.com' ) );
 	}
+
+	public function test_font_preload_is_printed_with_all_attributes() {
+		Resource_Hints_Repository::add(
+			array(
+				'rel'         => 'preload',
+				'href'        => 'https://example.com/font.woff2',
+				'as'          => 'font',
+				'type'        => 'font/woff2',
+				'crossorigin' => 'anonymous',
+			)
+		);
+
+		ob_start();
+		wp_preload_resources();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString( "rel='preload'", $html );
+		$this->assertStringContainsString( "href='https://example.com/font.woff2'", $html );
+		$this->assertStringContainsString( "as='font'", $html );
+		$this->assertStringContainsString( "type='font/woff2'", $html );
+		$this->assertStringContainsString( "crossorigin='anonymous'", $html );
+	}
+
+	public function test_preload_hints_do_not_appear_in_resource_hints() {
+		Resource_Hints_Repository::add(
+			array(
+				'rel'  => 'preload',
+				'href' => 'https://example.com/app.js',
+				'as'   => 'script',
+			)
+		);
+
+		foreach ( array( 'dns-prefetch', 'preconnect', 'prefetch', 'prerender' ) as $relation_type ) {
+			$this->assertSame( array(), apply_filters( 'wp_resource_hints', array(), $relation_type ) );
+		}
+	}
+
+	public function test_other_hints_do_not_appear_in_preload_resources() {
+		Resource_Hints_Repository::add(
+			array(
+				'rel'  => 'prefetch',
+				'href' => 'https://example.com/app.js',
+				'as'   => 'script',
+			)
+		);
+
+		$this->assertSame( array(), apply_filters( 'wp_preload_resources', array() ) );
+	}
+
+	public function test_preload_adds_media_and_leaves_out_empty_attributes() {
+		Resource_Hints_Repository::add(
+			array(
+				'rel'   => 'preload',
+				'href'  => 'https://example.com/hero.jpg',
+				'as'    => 'image',
+				'media' => '(min-width: 600px)',
+			)
+		);
+
+		$this->assertSame(
+			array(
+				array(
+					'href'  => 'https://example.com/hero.jpg',
+					'as'    => 'image',
+					'media' => '(min-width: 600px)',
+				),
+			),
+			apply_filters( 'wp_preload_resources', array() )
+		);
+	}
 }

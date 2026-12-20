@@ -177,6 +177,7 @@ class Resource_Hints {
 		$plugin_public = new Resource_Hints_Public( $this->get_plugin_name(), $this->get_version() );
 
 		$this->loader->add_filter( 'wp_resource_hints', $plugin_public, 'filter_resource_hints', 10, 2 );
+		$this->loader->add_filter( 'wp_preload_resources', $plugin_public, 'filter_preload_resources' );
 	}
 
 	/**

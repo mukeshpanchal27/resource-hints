@@ -7,18 +7,20 @@
 
 		function show() {
 			var strRel = rel.options[rel.selectedIndex].value;
-			if ("dns-prefetch" == strRel || "prerender" == strRel) {
-				$("#as").hide();
-				$("#crossorigin").hide();
-			}else if("preconnect" == strRel){
-				$("#as").hide();
-				$("#crossorigin").show();
-			}else{
-				$("#as").show();
-				$("#crossorigin").show();
+			var isPreload = 'preload' === strRel;
+
+			$('#as').toggle( 'prefetch' === strRel || isPreload );
+			$('#crossorigin').toggle( 'preconnect' === strRel || 'prefetch' === strRel || isPreload );
+			$('#preload-fields').toggle( isPreload );
+
+			// font and fetch are valid only for preload.
+			$('#as option[data-preload-only]').prop( 'disabled', ! isPreload );
+			if ( ! isPreload && $('#as select option:selected').is('[data-preload-only]') ) {
+				$('#as select').val('');
 			}
 		}
-		rel.onchange = show;		
+		rel.onchange = show;
+		show();		
 	});
 
 	$(document).ready(function() {
@@ -80,6 +82,8 @@
 					as : resource_hints_form_id.querySelector('[ name="as"]').value,
 					crossorigin : resource_hints_form_id.querySelector('[ name="crossorigin"]').value,
 					href: resource_hints_form_id.querySelector('[ name="href"]').value,
+					type: resource_hints_form_id.querySelector('[ name="type"]').value,
+					media: resource_hints_form_id.querySelector('[ name="media"]').value,
 					action : 'resource_hints_form',
 					nonce : resource_hints_form_id.querySelector('[ name="resource_hints_nonce"]').value,
 				},
@@ -119,7 +123,7 @@
 					row.appendChild(cell);
 
 					// Text cells. textContent never parses HTML.
-					['rel', 'as', 'crossorigin', 'href', 'created'].forEach(function(key) {
+					['rel', 'as', 'crossorigin', 'href', 'type', 'media', 'created'].forEach(function(key) {
 						var td = document.createElement('td');
 						td.textContent = hint[key];
 						row.appendChild(td);

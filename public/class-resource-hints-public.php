@@ -86,4 +86,44 @@ class Resource_Hints_Public {
 
 		return $urls;
 	}
+	/**
+	 * Adds the saved preload hints to the preload links that core prints.
+	 *
+	 * Filters wp_preload_resources, which WordPress 6.1 added. Core escapes the attributes,
+	 * removes duplicate URLs and skips resources without an as value.
+	 *
+	 * @since 1.2.0
+	 * @param array[] $resources The resources to preload.
+	 * @return array[] The resources with the saved preload hints added.
+	 */
+	public function filter_preload_resources( $resources ) {
+		if ( ! is_array( $resources ) ) {
+			$resources = array();
+		}
+
+		foreach ( Resource_Hints_Repository::active() as $hint ) {
+			if ( 'preload' !== $hint['rel'] || '' === $hint['as'] ) {
+				continue;
+			}
+
+			$resource = array(
+				'href' => $hint['href'],
+				'as'   => $hint['as'],
+			);
+
+			foreach ( array( 'type', 'media' ) as $key ) {
+				if ( '' !== $hint[ $key ] ) {
+					$resource[ $key ] = $hint[ $key ];
+				}
+			}
+
+			if ( in_array( $hint['crossorigin'], array( 'anonymous', 'use-credentials' ), true ) ) {
+				$resource['crossorigin'] = $hint['crossorigin'];
+			}
+
+			$resources[] = $resource;
+		}
+
+		return $resources;
+	}
 }

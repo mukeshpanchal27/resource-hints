@@ -8,7 +8,7 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Add dns-prefetch, preconnect and prefetch resource hints to your site from an admin screen.
+Add dns-prefetch, preconnect, prefetch and preload hints to your site from an admin screen.
 
 == Description ==
 
@@ -21,9 +21,10 @@ With this plugin you can:
 * Add `dns-prefetch`, `preconnect` and `prefetch` hints.
 * Set the `crossorigin` mode of a `preconnect` or `prefetch` hint.
 * Set the `as` type of a `prefetch` hint.
+* Add `preload` hints for fonts, images, scripts, styles and fetch requests, with an optional MIME type and media query. Font preloads get `crossorigin="anonymous"` automatically.
 * Switch each hint on or off, or delete it.
 
-The plugin adds its hints through the core `wp_resource_hints` filter. Core escapes the output and prints each URL only once, even when core or another plugin adds the same hint.
+The plugin adds its hints through the core `wp_resource_hints` filter, and its preload hints through the core `wp_preload_resources` filter. Core escapes the output and prints each URL only once, even when core or another plugin adds the same hint.
 
 The plugin stores all hints in one option. It adds no database table and runs no extra query on the front end.
 
@@ -41,6 +42,7 @@ The plugin stores all hints in one option. It adds no database table and runs no
 * **dns-prefetch** looks up the IP address of another domain early. It costs very little, so use it for third-party domains that the page may use.
 * **preconnect** looks up the address and also opens the connection, including TLS. Use it for the few third-party origins that the page needs right away, such as a font or CDN host. Each preconnect uses resources, so keep the list short.
 * **prefetch** downloads a file that the next page will probably need, at low priority.
+* **preload** downloads a file that the current page needs soon, at high priority. Use it for a few important files that the browser finds late, such as a web font or the main image. A preload that the page does not use wastes bandwidth.
 
 = When do I need crossorigin on a preconnect hint? =
 
@@ -71,6 +73,7 @@ The plugin deletes its option and its version option. It also drops the database
 * Enhancement: Print hints through the core `wp_resource_hints` filter.
 * Enhancement: Store hints in an option instead of a custom table. Existing hints move over automatically.
 * Enhancement: Delete hints from the admin screen.
+* Enhancement: Add preload hints through the core `wp_preload_resources` filter.
 * Enhancement: Load admin files only on the plugin screen, and no files on the front end.
 * Enhancement: Make all strings translatable.
 * Enhancement: Clean up all plugin data on uninstall.
