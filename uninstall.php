@@ -29,3 +29,35 @@
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
+
+/**
+ * Deletes the plugin data of the current site.
+ *
+ * @since 1.2.0
+ */
+function resource_hints_uninstall_site() {
+	global $wpdb;
+
+	delete_option( 'resource_hints' );
+	delete_option( 'resource_hints_db_version' );
+
+	// Versions before 1.2.0 stored hints in a custom table.
+	$wpdb->query( "DROP TABLE IF EXISTS `{$wpdb->prefix}resource_hints_table`" );
+}
+
+if ( is_multisite() ) {
+	$resource_hints_site_ids = get_sites(
+		array(
+			'fields' => 'ids',
+			'number' => 0,
+		)
+	);
+
+	foreach ( $resource_hints_site_ids as $resource_hints_site_id ) {
+		switch_to_blog( $resource_hints_site_id );
+		resource_hints_uninstall_site();
+		restore_current_blog();
+	}
+} else {
+	resource_hints_uninstall_site();
+}
