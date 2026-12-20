@@ -45,6 +45,7 @@ function activate_resource_hints() {
 	require_once plugin_dir_path( __FILE__ ) . 'includes/class-resource-hints-activator.php';
 	Resource_Hints_Activator::activate();
 	Resource_Hints_Activator::resource_hints_master_create_db();
+	Resource_Hints_Activator::maybe_upgrade();
 }
 
 /**

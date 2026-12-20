@@ -111,6 +111,8 @@ class Resource_Hints {
 		 */
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-resource-hints-i18n.php';
 
+		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-resource-hints-activator.php';
+
 		/**
 		 * The class responsible for defining all actions that occur in the admin area.
 		 */
@@ -140,6 +142,7 @@ class Resource_Hints {
 		$plugin_i18n = new Resource_Hints_i18n();
 
 		$this->loader->add_action( 'plugins_loaded', $plugin_i18n, 'load_plugin_textdomain' );
+		$this->loader->add_action( 'plugins_loaded', 'Resource_Hints_Activator', 'maybe_upgrade' );
 
 	}
 
