@@ -425,6 +425,42 @@ class Resource_Hints_Admin {
 	}
 
 	/**
+	 * Most preconnect hints a page should get. Lighthouse warns above this number.
+	 *
+	 * @since 1.2.0
+	 * @var int
+	 */
+	const MAX_PRECONNECTS = 4;
+
+	/**
+	 * Prints a warning when a page gets more preconnect hints than MAX_PRECONNECTS.
+	 *
+	 * @since 1.2.0
+	 */
+	private function print_preconnect_warning() {
+		$count = Resource_Hints_Repository::max_preconnects_per_page();
+
+		if ( $count <= self::MAX_PRECONNECTS ) {
+			return;
+		}
+		?>
+		<div class="notice notice-warning inline resource-hints-preconnect-warning">
+			<p>
+				<?php
+				printf(
+					/* translators: 1: Number of preconnect hints. 2: Recommended maximum. */
+					esc_html__( 'Some pages get %1$d preconnect hints. Each preconnect opens a connection early, and too many of them slow down the important ones. Keep %2$d or fewer for each page.', 'resource-hints' ),
+					(int) $count,
+					(int) self::MAX_PRECONNECTS
+				);
+				?>
+			</p>
+			<p><?php esc_html_e( 'Switch less important origins to dns-prefetch, which costs much less, or load them only on the page type that needs them.', 'resource-hints' ); ?></p>
+		</div>
+		<?php
+	}
+
+	/**
 	 * Prints a notice when the site still has prerender hints.
 	 *
 	 * Browsers no longer do a full prerender for link rel="prerender", so the form no longer
@@ -611,6 +647,7 @@ class Resource_Hints_Admin {
 
 		<div class="wrap">
 			<?php $this->print_prerender_notice(); ?>
+			<?php $this->print_preconnect_warning(); ?>
 
 			<form method="post" class="resource_hints_form" id="resource_hints_form_id" data-url="<?php echo esc_attr( $datalink ); ?>">
 				<?php wp_nonce_field( 'resource_hints_form', 'resource_hints_nonce' ); ?>

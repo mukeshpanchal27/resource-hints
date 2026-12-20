@@ -80,6 +80,32 @@ class Resource_Hints_Repository {
 	}
 
 	/**
+	 * Returns the most active preconnect hints that any one page gets.
+	 *
+	 * A page gets the hints for all pages plus the hints for its own page type.
+	 *
+	 * @since 1.2.0
+	 * @return int The number of preconnect hints.
+	 */
+	public static function max_preconnects_per_page() {
+		$counts = array_fill_keys( self::LOAD_ON, 0 );
+
+		foreach ( self::active() as $hint ) {
+			if ( 'preconnect' === $hint['rel'] ) {
+				++$counts[ $hint['load_on'] ];
+			}
+		}
+
+		$max = $counts['all'];
+
+		foreach ( $counts as $load_on => $count ) {
+			$max = max( $max, $counts['all'] + ( 'all' === $load_on ? 0 : $count ) );
+		}
+
+		return $max;
+	}
+
+	/**
 	 * Checks whether a hint should print on the current page.
 	 *
 	 * Uses conditional tags, so call it only after the main query runs, such as in wp_head.
