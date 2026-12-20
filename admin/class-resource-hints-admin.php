@@ -96,6 +96,12 @@ class Resource_Hints_Admin {
 					'deleteFailed'  => __( 'The resource hint could not be deleted.', 'resource-hints' ),
 					'saveFailed'    => __( 'The resource hint could not be saved.', 'resource-hints' ),
 					'delete'        => __( 'Delete', 'resource-hints' ),
+					'scanning'      => __( 'Scanning the front page…', 'resource-hints' ),
+					/* translators: %s: Date and time of the scan. */
+					'scannedAt'     => __( 'Results from the scan at %s.', 'resource-hints' ),
+					'noSuggestions' => __( 'No other origins need a preconnect hint.', 'resource-hints' ),
+					'scanFailed'    => __( 'The front page could not be scanned.', 'resource-hints' ),
+					'addPreconnect' => __( 'Add as preconnect', 'resource-hints' ),
 				),
 				'loadOn' => $this->get_load_on_labels(),
 			)
@@ -329,6 +335,77 @@ class Resource_Hints_Admin {
 		}
 
 		wp_send_json_success( array( 'id' => $id ) );
+	}
+
+	/**
+	 * Scans the front page and returns preconnect suggestions.
+	 *
+	 * Handles the resource_hints_scan AJAX action.
+	 *
+	 * @since 1.2.0
+	 */
+	public function resource_hints_scan() {
+
+		check_ajax_referer( 'resource_hints_form', 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error(
+				array( 'message' => __( 'You are not allowed to scan the front page.', 'resource-hints' ) ),
+				403
+			);
+		}
+
+		$scan = Resource_Hints_Scanner::scan( ! empty( $_POST['refresh'] ) );
+
+		if ( is_wp_error( $scan ) ) {
+			wp_send_json_error(
+				array(
+					/* translators: %s: Error message. */
+					'message' => sprintf( __( 'The front page could not be scanned: %s', 'resource-hints' ), $scan->get_error_message() ),
+				),
+				502
+			);
+		}
+
+		wp_send_json_success(
+			array(
+				'scanned_at'  => wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $scan['scanned_at'] ),
+				'suggestions' => Resource_Hints_Scanner::get_suggestions( $scan ),
+			)
+		);
+	}
+
+	/**
+	 * Prints the section that suggests preconnect hints.
+	 *
+	 * Prints nothing before WordPress 6.2, which added the HTML API that the scanner uses.
+	 *
+	 * @since 1.2.0
+	 */
+	private function print_scanner_section() {
+		if ( ! Resource_Hints_Scanner::is_supported() ) {
+			return;
+		}
+		?>
+		<h2 id="resource-hints-suggestions"><?php esc_html_e( 'Suggested preconnect hints', 'resource-hints' ); ?></h2>
+		<p><?php esc_html_e( 'Scan the front page to find the other sites it loads scripts, styles, fonts and images from. A preconnect hint for the most important of them can make the page load faster. Origins that already have a preconnect or dns-prefetch hint are not listed.', 'resource-hints' ); ?></p>
+		<p>
+			<button type="button" class="button" id="resource-hints-scan"><?php esc_html_e( 'Scan front page', 'resource-hints' ); ?></button>
+			<button type="button" class="button-link" id="resource-hints-rescan" hidden><?php esc_html_e( 'Scan again', 'resource-hints' ); ?></button>
+		</p>
+		<div class="notice notice-error inline" id="resource-hints-scan-error" role="alert" hidden><p></p></div>
+		<p id="resource-hints-scan-status" aria-live="polite"></p>
+		<table class="widefat striped" id="resource-hints-suggestions-table" hidden>
+			<thead>
+				<tr>
+					<th scope="col"><?php esc_html_e( 'Origin', 'resource-hints' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Loads', 'resource-hints' ); ?></th>
+					<th scope="col"><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'resource-hints' ); ?></span></th>
+				</tr>
+			</thead>
+			<tbody></tbody>
+		</table>
+		<?php
 	}
 
 	/**
@@ -654,6 +731,8 @@ class Resource_Hints_Admin {
 
 				<input type="hidden" name="action" value="resource_hints_form">
 			</form>
+
+			<?php $this->print_scanner_section(); ?>
 
 			<?php $this->print_speculation_section(); ?>
 		</div>
