@@ -126,9 +126,23 @@ class Resource_Hints_Admin {
             $href = $value->href;
             $status = isset( $value->status ) ? $value->status : false ;
             
-            if( $status ){
-                echo '<link rel="' . esc_attr( $rel ) . '" href="' . esc_url( $href ) . '" as="' . esc_attr( $as ) . '" crossorigin="' . esc_attr( $crossorigin ) . '">';
+            if ( ! $status ) {
+                continue;
             }
+
+            $link = '<link rel="' . esc_attr( $rel ) . '" href="' . esc_url( $href ) . '"';
+
+            // Only prefetch hints use the as attribute.
+            if ( 'prefetch' === $rel && '' !== $as ) {
+                $link .= ' as="' . esc_attr( $as ) . '"';
+            }
+
+            // An empty crossorigin attribute means anonymous, so print it only when it has a value.
+            if ( in_array( $rel, array( 'preconnect', 'prefetch' ), true ) && in_array( $crossorigin, array( 'anonymous', 'use-credentials' ), true ) ) {
+                $link .= ' crossorigin="' . esc_attr( $crossorigin ) . '"';
+            }
+
+            echo $link . ">\n";
             
         }
     }
