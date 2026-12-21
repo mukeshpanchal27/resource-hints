@@ -33,13 +33,10 @@ The plugin stores all hints in one option. It adds no database table and runs no
 
 == Installation ==
 
-1. In the WordPress admin, go to **Plugins > Add New Plugin**, and select **Upload Plugin**.
-2. Choose the `resource-hints.zip` file, and select **Install Now**.
-3. Select **Activate Plugin**.
-4. Go to **Settings > Resource Hints**.
-5. Choose a hint type, enter the URL, and select **Add hint**.
-
-To install the plugin by hand, upload the `resource-hints` folder to `/wp-content/plugins/`, then activate it on the **Plugins** screen.
+1. In the WordPress admin, go to **Plugins > Add New Plugin**.
+2. Search for "Resource Hints", then select **Install Now** and **Activate**.
+3. Go to **Settings > Resource Hints**.
+4. Choose a hint type, enter the URL, and select **Add hint**.
 
 == Frequently Asked Questions ==
 
@@ -95,24 +92,4 @@ The plugin deletes its hints, its Speculative Loading settings and its cached sc
 
 = 1.0.0 =
 
-* First release on WordPress.org.
-* Security: Only administrators can add, change or delete hints. Every request checks a nonce.
-* Security: Escape hint values in the admin screen and on the front end.
-* Security: Remove two files that changed hints without a login check.
-* Fix: Validate hint values before saving.
-* Fix: Print `as` and `crossorigin` only when they apply, and use valid `crossorigin` values.
-* Enhancement: Print hints through the core `wp_resource_hints` filter.
-* Enhancement: Store hints in an option instead of a custom table.
-* Enhancement: Delete hints from the admin screen.
-* Enhancement: Add preload hints through the core `wp_preload_resources` filter.
-* Enhancement: Add settings for the mode, eagerness and excluded paths of core Speculative Loading.
-* Enhancement: Restrict a hint to one kind of page.
-* Enhancement: Suggest preconnect hints for the other sites that the front page loads files from.
-* Enhancement: Warn when a page gets more than four preconnect hints.
-* Enhancement: Load admin files only on the plugin screen, and no files on the front end.
-* Enhancement: Make all strings translatable.
-* Enhancement: Clean up all plugin data on uninstall.
-* Enhancement: Use the standard WordPress admin styles on the plugin screen.
-* Enhancement: Remove jQuery from the admin screen.
-* Requirement: The plugin now needs WordPress 7.0 or later.
-
+* First release.
