@@ -1,5 +1,5 @@
 === Resource Hints ===
-Contributors: mukeshpanchal27
+Contributors: mukesh27
 Tags: performance, preconnect, dns-prefetch, prefetch, resource hints
 Requires at least: 7.0
 Tested up to: 7.2
@@ -33,10 +33,13 @@ The plugin stores all hints in one option. It adds no database table and runs no
 
 == Installation ==
 
-1. In the WordPress admin, go to **Plugins > Add New**, and search for "Resource Hints".
-2. Install and activate the plugin.
-3. Go to **Resource Hints** in the admin menu.
-4. Choose a hint type, enter the URL, and select **Add hint**.
+1. In the WordPress admin, go to **Plugins > Add New Plugin**, and select **Upload Plugin**.
+2. Choose the `resource-hints.zip` file, and select **Install Now**.
+3. Select **Activate Plugin**.
+4. Go to **Resource Hints** in the admin menu.
+5. Choose a hint type, enter the URL, and select **Add hint**.
+
+To install the plugin by hand, upload the `resource-hints` folder to `/wp-content/plugins/`, then activate it on the **Plugins** screen.
 
 == Frequently Asked Questions ==
 
@@ -52,6 +55,17 @@ The plugin stores all hints in one option. It adds no database table and runs no
 Select **Scan front page** on the plugin screen. The plugin lists each other site that the front page loads scripts, styles, fonts or images from, and leaves out origins that already have a hint. Add a preconnect hint only for the few origins that the page needs early, such as a font host. The plugin keeps the scan for one hour. Select **Scan again** to scan right away.
 
 The scan loads your front page from your own server. Some hosts block these requests. If the scan fails, the plugin shows the error.
+
+= Does the plugin send data to other sites? =
+
+No. The plugin does not track visitors, and it sends nothing to the plugin author or any other service.
+
+The plugin makes outgoing requests only when an administrator selects **Scan front page** or **Scan again**:
+
+* One request for your own front page.
+* Up to five requests for the stylesheets on other sites that your front page links to, such as a Google Fonts stylesheet. The plugin reads these to find the font and image hosts that they use.
+
+These are the same requests that a browser makes when it opens your front page. The hints themselves only tell your visitors' browsers to connect to the URLs that you enter.
 
 = When do I need crossorigin on a preconnect hint? =
 
@@ -71,7 +85,13 @@ By default, yes. When you add a hint, you can choose to load it only on the fron
 
 = What happens to my hints when I delete the plugin? =
 
-The plugin deletes its hints, its Speculative Loading settings and its version option. It also drops the database table that versions before 1.2.0 used, if your site still has it. On multisite, it does this for each site.
+The plugin deletes its hints, its Speculative Loading settings and its version option. It also drops the database table that version 1.0.0 used, if your site still has it. On multisite, it does this for each site.
+
+== Screenshots ==
+
+1. Add a hint, and switch each hint on or off in the hints table.
+2. Scan the front page, and add a suggested preconnect hint with one click.
+3. Choose the mode, eagerness and excluded paths of core Speculative Loading.
 
 == Changelog ==
 
@@ -80,7 +100,6 @@ The plugin deletes its hints, its Speculative Loading settings and its version o
 * Security: Only administrators can add, change or delete hints. Every request checks a nonce.
 * Security: Escape hint values in the admin screen and on the front end.
 * Security: Remove two files that changed hints without a login check.
-* Fix: Create the database table on sites whose collation is not `utf8mb4_unicode_ci`.
 * Fix: Validate hint values before saving.
 * Fix: Print `as` and `crossorigin` only when they apply, and use valid `crossorigin` values.
 * Enhancement: Print hints through the core `wp_resource_hints` filter.
@@ -100,4 +119,4 @@ The plugin deletes its hints, its Speculative Loading settings and its version o
 
 = 1.0.0 =
 
-* First version.
+* First version, available on GitHub only.
