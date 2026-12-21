@@ -2,6 +2,7 @@
 # Keep this list in step with the development files in the repository.
 /.git
 /.github
+/.wordpress-org
 /.distignore
 /.gitignore
 /.nvmrc
