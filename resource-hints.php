@@ -16,7 +16,7 @@
  * Plugin URI:        https://mukeshpanchal.com
  * Description:       Add dns-prefetch, preconnect, prefetch and preload hints to your site from an admin screen.
  * Version:           1.0.0
- * Requires at least: 6.1
+ * Requires at least: 7.0
  * Requires PHP:      7.4
  * Author:            Mukesh Panchal
  * Author URI:        https://mukeshpanchal.com

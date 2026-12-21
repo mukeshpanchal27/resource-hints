@@ -47,7 +47,7 @@ Before you finish a change, run `composer lint`, `npm run lint:js` and `npm run 
 
 ## Rules
 
-- **Compatibility:** support WordPress 6.1 and PHP 7.4 or later. Do not use newer functions or syntax without a fallback. PHPCS checks PHP 7.4 compatibility.
+- **Compatibility:** support WordPress 7.0 and PHP 7.4 or later. Do not use newer functions or syntax without a fallback. PHPCS checks PHP 7.4 compatibility and the WordPress 7.0 minimum.
 - **Coding standards:** follow the WordPress Coding Standards in `phpcs.xml.dist`. Prefix global names with `resource_hints` or `Resource_Hints`.
 - **Translations:** use the `resource-hints` text domain. Do not call `load_plugin_textdomain()`, because WordPress loads plugin translations itself.
 - **Storage:** store hints in the `resource_hints` option through `Resource_Hints_Repository`. Do not add database tables.

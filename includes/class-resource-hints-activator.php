@@ -67,16 +67,15 @@ class Resource_Hints_Activator {
 
 		if ( $has_table && version_compare( $version, '1.1.0', '<' ) ) {
 			// 1.0.0 saved crossorigin as "true" or "false", which browsers do not recognize.
-			// The table name cannot be a placeholder: %i needs WordPress 6.2, and the plugin supports 6.1.
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
-			$wpdb->query( "UPDATE `$table_name` SET crossorigin = 'anonymous' WHERE crossorigin = 'true'" );
-			$wpdb->query( "UPDATE `$table_name` SET crossorigin = '' WHERE crossorigin = 'false'" );
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery -- One-time upgrade of the old table.
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET crossorigin = %s WHERE crossorigin = %s', $table_name, 'anonymous', 'true' ) );
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET crossorigin = %s WHERE crossorigin = %s', $table_name, '', 'false' ) );
 			// phpcs:enable
 		}
 
 		if ( $has_table && version_compare( $version, '1.2.0', '<' ) ) {
 			// 1.2.0 stores hints in an option. Copy the rows, then drop the table.
-			$rows  = (array) $wpdb->get_results( "SELECT * FROM `$table_name` ORDER BY id ASC" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- One-time upgrade of the old table.
+			$rows  = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id ASC', $table_name ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- One-time upgrade of the old table.
 			$hints = Resource_Hints_Repository::all();
 
 			foreach ( $rows as $row ) {
@@ -96,7 +95,7 @@ class Resource_Hints_Activator {
 				return;
 			}
 
-			$wpdb->query( "DROP TABLE IF EXISTS `$table_name`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- One-time removal of the old table.
+			$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table_name ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange -- One-time removal of the old table.
 		}
 
 		update_option( self::DB_VERSION_OPTION, self::DB_VERSION );

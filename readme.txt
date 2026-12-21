@@ -1,7 +1,7 @@
 === Resource Hints ===
 Contributors: mukeshpanchal27
 Tags: performance, preconnect, dns-prefetch, prefetch, resource hints
-Requires at least: 6.1
+Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.0.0
@@ -24,8 +24,8 @@ With this plugin you can:
 * Add `preload` hints for fonts, images, scripts, styles and fetch requests, with an optional MIME type and media query. Font preloads get `crossorigin="anonymous"` automatically.
 * Load a hint on all pages, or only on the front page, single posts, pages, or archives and the blog page.
 * Switch each hint on or off, or delete it.
-* Scan the front page for the other sites it loads files from, and add a suggested preconnect hint with one click. This needs WordPress 6.2 or later.
-* Choose the mode and eagerness of core Speculative Loading, or turn it off, and list paths that it should never load, such as `/cart/*`. This needs WordPress 6.8 or later.
+* Scan the front page for the other sites it loads files from, and add a suggested preconnect hint with one click.
+* Choose the mode and eagerness of core Speculative Loading, or turn it off, and list paths that it should never load, such as `/cart/*`.
 
 The plugin adds its hints through the core `wp_resource_hints` filter, and its preload hints through the core `wp_preload_resources` filter. Core escapes the output and prints each URL only once, even when core or another plugin adds the same hint.
 
@@ -95,6 +95,8 @@ The plugin deletes its hints, its Speculative Loading settings and its version o
 * Enhancement: Load admin files only on the plugin screen, and no files on the front end.
 * Enhancement: Make all strings translatable.
 * Enhancement: Clean up all plugin data on uninstall.
+* Enhancement: Remove jQuery from the admin screen.
+* Requirement: The plugin now needs WordPress 7.0 or later.
 
 = 1.0.0 =
 

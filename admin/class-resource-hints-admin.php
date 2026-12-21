@@ -378,14 +378,9 @@ class Resource_Hints_Admin {
 	/**
 	 * Prints the section that suggests preconnect hints.
 	 *
-	 * Prints nothing before WordPress 6.2, which added the HTML API that the scanner uses.
-	 *
 	 * @since 1.2.0
 	 */
 	private function print_scanner_section() {
-		if ( ! Resource_Hints_Scanner::is_supported() ) {
-			return;
-		}
 		?>
 		<h2 id="resource-hints-suggestions"><?php esc_html_e( 'Suggested preconnect hints', 'resource-hints' ); ?></h2>
 		<p><?php esc_html_e( 'Scan the front page to find the other sites it loads scripts, styles, fonts and images from. A preconnect hint for the most important of them can make the page load faster. Origins that already have a preconnect or dns-prefetch hint are not listed.', 'resource-hints' ); ?></p>
@@ -504,7 +499,7 @@ class Resource_Hints_Admin {
 	 * @return string The settings section on this screen when it is shown, or else the core dev note.
 	 */
 	private function get_speculation_link() {
-		if ( Resource_Hints_Speculation::is_supported() && ! Resource_Hints_Speculation::is_standalone_plugin_active() ) {
+		if ( ! Resource_Hints_Speculation::is_standalone_plugin_active() ) {
 			return '#resource-hints-speculative-loading';
 		}
 
@@ -514,14 +509,9 @@ class Resource_Hints_Admin {
 	/**
 	 * Prints the Speculative Loading settings section.
 	 *
-	 * Prints nothing before WordPress 6.8, which added Speculative Loading to core.
-	 *
 	 * @since 1.2.0
 	 */
 	private function print_speculation_section() {
-		if ( ! Resource_Hints_Speculation::is_supported() ) {
-			return;
-		}
 		?>
 		<h2 id="resource-hints-speculative-loading"><?php esc_html_e( 'Speculative Loading', 'resource-hints' ); ?></h2>
 		<?php
