@@ -5,7 +5,7 @@
 .input_section {
     display: flex;
     position: relative;
-    top: 20px;
+    margin-top: 20px;
     left: 100px;
   }  
   
@@ -13,8 +13,8 @@
 /* input submit button start */
   
   .resource_hints_form {
-    top: 50px;
-    position: relative;	
+    margin-top: 50px;
+    position: relative;
     /* left: 50%;
     transform: translate(-50%, -50%);
     display: flex;
@@ -113,12 +113,11 @@
   
   /* table css start */
   .resource-hints-table-section{
-    margin: 0;
+    margin: 50px 0 0;
     background: linear-gradient(45deg, #49a09d, #5f2c82);
     font-family: sans-serif;
     font-weight: 100;
     position: relative;
-    top: 50px;
   }
   
   .resource-hints-table {
