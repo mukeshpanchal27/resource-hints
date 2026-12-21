@@ -85,7 +85,8 @@ class Resource_Hints_Scanner {
 		$stylesheets = self::collect_from_html( wp_remote_retrieve_body( $response ), $origins );
 
 		foreach ( array_slice( $stylesheets, 0, self::MAX_STYLESHEETS ) as $stylesheet ) {
-			$css = wp_remote_get( $stylesheet, array( 'timeout' => 5 ) );
+			// The URL comes from page content, so refuse local and private network addresses.
+			$css = wp_safe_remote_get( $stylesheet, array( 'timeout' => 5 ) );
 
 			if ( ! is_wp_error( $css ) && 200 === wp_remote_retrieve_response_code( $css ) ) {
 				self::collect_from_css( wp_remote_retrieve_body( $css ), $stylesheet, $origins );

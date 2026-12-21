@@ -18,6 +18,13 @@ class Test_Resource_Hints_Scanner extends WP_UnitTestCase {
 	private $requests = array();
 
 	/**
+	 * Arguments of each mocked HTTP request, by URL.
+	 *
+	 * @var array[]
+	 */
+	private $request_args = array();
+
+	/**
 	 * Replaces HTTP requests with fixed responses, and starts with no scan and no hints.
 	 */
 	public function set_up() {
@@ -25,7 +32,8 @@ class Test_Resource_Hints_Scanner extends WP_UnitTestCase {
 
 		delete_transient( Resource_Hints_Scanner::TRANSIENT );
 		Resource_Hints_Repository::save( array() );
-		$this->requests = array();
+		$this->requests     = array();
+		$this->request_args = array();
 		add_filter( 'pre_http_request', array( $this, 'mock_http' ), 10, 3 );
 	}
 
@@ -38,7 +46,8 @@ class Test_Resource_Hints_Scanner extends WP_UnitTestCase {
 	 * @return array The response.
 	 */
 	public function mock_http( $response, $args, $url ) {
-		$this->requests[] = $url;
+		$this->requests[]           = $url;
+		$this->request_args[ $url ] = $args;
 
 		// phpcs:disable WordPress.WP.EnqueuedResources -- Fixture HTML for the scanner, not output.
 		$bodies = array(
@@ -113,6 +122,16 @@ class Test_Resource_Hints_Scanner extends WP_UnitTestCase {
 		$this->assertSame( 'anonymous', $suggestions['https://fonts.gstatic.com'] );
 		$this->assertSame( 'anonymous', $suggestions['https://fonts.example.com'] );
 		$this->assertSame( '', $suggestions['https://fonts.googleapis.com'] );
+	}
+
+	public function test_stylesheet_requests_reject_unsafe_urls() {
+		Resource_Hints_Scanner::scan();
+
+		$this->assertArrayHasKey( 'https://cdn.example.com/theme.css', $this->request_args );
+		$this->assertTrue(
+			$this->request_args['https://cdn.example.com/theme.css']['reject_unsafe_urls'],
+			'Stylesheet URLs come from page content, so they should use wp_safe_remote_get().'
+		);
 	}
 
 	public function test_scan_is_kept_for_an_hour() {
