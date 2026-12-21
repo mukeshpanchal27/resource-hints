@@ -85,7 +85,7 @@ By default, yes. When you add a hint, you can choose to load it only on the fron
 
 = What happens to my hints when I delete the plugin? =
 
-The plugin deletes its hints, its Speculative Loading settings and its version option. It also drops the database table that the GitHub version of the plugin used, if your site still has it. On multisite, it does this for each site.
+The plugin deletes its hints, its Speculative Loading settings and its cached scan results. On multisite, it does this for each site.
 
 == Screenshots ==
 
@@ -97,14 +97,14 @@ The plugin deletes its hints, its Speculative Loading settings and its version o
 
 = 1.0.0 =
 
-* First release on WordPress.org. Hints and settings from the earlier GitHub version move over automatically.
+* First release on WordPress.org.
 * Security: Only administrators can add, change or delete hints. Every request checks a nonce.
 * Security: Escape hint values in the admin screen and on the front end.
 * Security: Remove two files that changed hints without a login check.
 * Fix: Validate hint values before saving.
 * Fix: Print `as` and `crossorigin` only when they apply, and use valid `crossorigin` values.
 * Enhancement: Print hints through the core `wp_resource_hints` filter.
-* Enhancement: Store hints in an option instead of a custom table. Existing hints move over automatically.
+* Enhancement: Store hints in an option instead of a custom table.
 * Enhancement: Delete hints from the admin screen.
 * Enhancement: Add preload hints through the core `wp_preload_resources` filter.
 * Enhancement: Add settings for the mode, eagerness and excluded paths of core Speculative Loading.
