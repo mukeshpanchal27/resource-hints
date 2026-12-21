@@ -12,7 +12,6 @@ module.exports = [
 		files: [ 'admin/js/**/*.js' ],
 		languageOptions: {
 			globals: {
-				jQuery: 'readonly',
 				// Added by wp_localize_script() in Resource_Hints_Admin::enqueue_scripts().
 				resourceHintsAdmin: 'readonly',
 			},
