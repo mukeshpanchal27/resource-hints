@@ -24,7 +24,7 @@ composer install # installs PHPCS and PHPUnit
 npm start        # starts WordPress at http://localhost:8888
 ```
 
-Log in at http://localhost:8888/wp-admin with the user `admin` and the password `password`, then open **Resource Hints** in the admin menu.
+Log in at http://localhost:8888/wp-admin with the user `admin` and the password `password`, then open **Settings > Resource Hints**.
 
 | Command | What it does |
 |---|---|
