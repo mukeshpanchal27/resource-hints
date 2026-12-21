@@ -4,13 +4,13 @@ A WordPress plugin that adds `dns-prefetch`, `preconnect`, `prefetch` and `prelo
 
 - It prints the hints through the core `wp_resource_hints` and `wp_preload_resources` filters.
 - It scans the front page and suggests origins to preconnect to.
-- It has settings for the Speculative Loading feature in WordPress 6.8 and later.
+- It has settings for the Speculative Loading feature of WordPress core.
 
 See [`readme.txt`](readme.txt) for the user documentation. AI coding agents should read [`AGENTS.md`](AGENTS.md).
 
 ## Requirements
 
-- WordPress 6.1 or later
+- WordPress 7.0 or later
 - PHP 7.4 or later
 
 ## Local development

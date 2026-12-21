@@ -11,7 +11,7 @@
 
 /**
  * Stores the Speculative Loading settings and applies them through the
- * wp_speculation_rules_configuration filter, which WordPress 6.8 added.
+ * core wp_speculation_rules_configuration filter.
  *
  * @since      1.2.0
  * @package    Resource_Hints
@@ -44,16 +44,6 @@ class Resource_Hints_Speculation {
 	 * @var string[]
 	 */
 	const EAGERNESS = array( 'default', 'conservative', 'moderate', 'eager' );
-
-	/**
-	 * Checks whether core Speculative Loading is available.
-	 *
-	 * @since 1.2.0
-	 * @return bool Whether the site runs WordPress 6.8 or later.
-	 */
-	public static function is_supported() {
-		return function_exists( 'wp_get_speculation_rules_configuration' );
-	}
 
 	/**
 	 * Checks whether the standalone Speculative Loading plugin is active.

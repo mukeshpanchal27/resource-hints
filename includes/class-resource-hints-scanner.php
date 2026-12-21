@@ -44,16 +44,6 @@ class Resource_Hints_Scanner {
 	const FONT_EXTENSIONS = array( 'woff2', 'woff', 'ttf', 'otf', 'eot' );
 
 	/**
-	 * Checks whether the scanner can run.
-	 *
-	 * @since 1.2.0
-	 * @return bool Whether WP_HTML_Tag_Processor exists, which WordPress 6.2 added.
-	 */
-	public static function is_supported() {
-		return class_exists( 'WP_HTML_Tag_Processor' );
-	}
-
-	/**
 	 * Returns the last scan, or scans the front page when there is none.
 	 *
 	 * @since 1.2.0

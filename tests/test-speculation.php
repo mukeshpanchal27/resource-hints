@@ -16,10 +16,6 @@ class Test_Resource_Hints_Speculation extends WP_UnitTestCase {
 	public function set_up() {
 		parent::set_up();
 
-		if ( ! Resource_Hints_Speculation::is_supported() ) {
-			$this->markTestSkipped( 'Speculative Loading needs WordPress 6.8 or later.' );
-		}
-
 		delete_option( Resource_Hints_Speculation::OPTION );
 		wp_set_current_user( 0 );
 		$this->set_permalink_structure( '/%postname%/' );

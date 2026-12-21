@@ -43,7 +43,7 @@ function resource_hints_uninstall_site() {
 	delete_transient( 'resource_hints_scan' );
 
 	// Versions before 1.2.0 stored hints in a custom table.
-	$wpdb->query( "DROP TABLE IF EXISTS `{$wpdb->prefix}resource_hints_table`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Removes the table that versions before 1.2.0 used.
+	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'resource_hints_table' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Removes the table that versions before 1.2.0 used.
 }
 
 if ( is_multisite() ) {

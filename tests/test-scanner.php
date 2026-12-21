@@ -23,10 +23,6 @@ class Test_Resource_Hints_Scanner extends WP_UnitTestCase {
 	public function set_up() {
 		parent::set_up();
 
-		if ( ! Resource_Hints_Scanner::is_supported() ) {
-			$this->markTestSkipped( 'The scanner needs WordPress 6.2 or later.' );
-		}
-
 		delete_transient( Resource_Hints_Scanner::TRANSIENT );
 		Resource_Hints_Repository::save( array() );
 		$this->requests = array();
