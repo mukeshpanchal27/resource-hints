@@ -122,58 +122,73 @@
 	}
 
 	/**
+	 * Shows the "No hints yet" row when the hints table has no other rows.
+	 */
+	function updateEmptyRow() {
+		const tbody = document.getElementById( 'table_data' );
+		tbody.querySelector( '.no-items' ).hidden =
+			null !== tbody.querySelector( 'tr[data-id]' );
+	}
+
+	/**
 	 * Adds a saved hint to the top of the hints table.
+	 *
+	 * The row is a copy of the template row that the PHP code prints, so both
+	 * use the same markup. textContent never parses HTML.
 	 *
 	 * @param {Object} hint The hint from an AJAX response.
 	 */
 	function addHintRow( hint ) {
-		const row = document.createElement( 'tr' );
+		const template = document.getElementById(
+			'resource-hints-row-template'
+		);
+		const row = template.content.querySelector( 'tr' ).cloneNode( true );
+		const field = function ( name ) {
+			return row.querySelector( '[data-field="' + name + '"]' );
+		};
 
-		// Status switch.
-		const cell = document.createElement( 'td' );
-		const label = document.createElement( 'label' );
-		label.className = 'resource-hints-switch';
-		const checkbox = document.createElement( 'input' );
-		checkbox.type = 'checkbox';
-		checkbox.className = 'checkbox';
-		checkbox.name = 'checkbox';
-		checkbox.value = hint.id;
-		checkbox.checked = true;
-		const slider = document.createElement( 'div' );
-		slider.className = 'resource-hints-slider';
-		label.appendChild( checkbox );
-		label.appendChild( slider );
-		cell.appendChild( label );
-		row.appendChild( cell );
-
-		// Text cells. textContent never parses HTML.
-		[
-			'rel',
-			'as',
-			'crossorigin',
-			'href',
-			'type',
-			'media',
-			'load_on',
-			'created',
-		].forEach( function ( key ) {
-			const td = document.createElement( 'td' );
-			td.textContent =
-				'load_on' === key ? loadOn[ hint.load_on ] : hint[ key ];
-			row.appendChild( td );
+		row.dataset.id = hint.id;
+		row.querySelectorAll( '[data-id]' ).forEach( function ( element ) {
+			element.dataset.id = hint.id;
 		} );
 
-		// Delete button.
-		const actions = document.createElement( 'td' );
-		const del = document.createElement( 'button' );
-		del.type = 'button';
-		del.className = 'button-link button-link-delete resource-hints-delete';
-		del.dataset.id = hint.id;
-		del.textContent = i18n.delete;
-		actions.appendChild( del );
-		row.appendChild( actions );
+		field( 'href' ).textContent = hint.href;
+		field( 'rel' ).textContent = hint.rel;
+		field( 'load_on' ).textContent = loadOn[ hint.load_on ] || hint.load_on;
+		field( 'created' ).textContent = hint.created;
+
+		const details = field( 'details' );
+		details.textContent = '';
+		[ 'as', 'crossorigin', 'type', 'media' ].forEach( function ( key ) {
+			if ( hint[ key ] ) {
+				const code = document.createElement( 'code' );
+				code.textContent = key + '="' + hint[ key ] + '"';
+				details.appendChild( code );
+			}
+		} );
+
+		setRowEnabled( row, !! hint.enabled );
 
 		document.getElementById( 'table_data' ).prepend( row );
+		updateEmptyRow();
+	}
+
+	/**
+	 * Shows a hint row as active or inactive.
+	 *
+	 * @param {HTMLElement} row     The table row.
+	 * @param {boolean}     enabled Whether the hint is on.
+	 */
+	function setRowEnabled( row, enabled ) {
+		const toggle = row.querySelector( '.resource-hints-toggle' );
+
+		row.classList.toggle( 'active', enabled );
+		row.classList.toggle( 'inactive', ! enabled );
+		toggle.dataset.enabled = enabled ? '1' : '0';
+		toggle.textContent = enabled ? i18n.turnOff : i18n.turnOn;
+		row.querySelector( '[data-field="status"]' ).textContent = enabled
+			? i18n.active
+			: i18n.inactive;
 	}
 
 	/**
@@ -324,15 +339,31 @@
 	}
 
 	// Turns a hint on or off.
-	on( 'change', '.resource-hints-table .checkbox', function ( checkbox ) {
-		post( 'resource_hints_toggle', {
-			id: checkbox.value,
-			status: checkbox.checked ? 1 : 0,
-		} ).catch( function () {
-			// Undo the visual change when the server did not save it.
-			checkbox.checked = ! checkbox.checked;
-		} );
-	} );
+	on(
+		'click',
+		'.resource-hints-table .resource-hints-toggle',
+		function ( button ) {
+			const row = button.closest( 'tr' );
+			const enable = '1' !== button.dataset.enabled;
+
+			button.disabled = true;
+
+			post( 'resource_hints_toggle', {
+				id: button.dataset.id,
+				status: enable ? 1 : 0,
+			} )
+				.then( function () {
+					setRowEnabled( row, enable );
+				} )
+				.catch( function () {
+					// eslint-disable-next-line no-alert -- The table row has no place for an error notice.
+					window.alert( i18n.toggleFailed );
+				} )
+				.finally( function () {
+					button.disabled = false;
+				} );
+		}
+	);
 
 	// Deletes a hint.
 	on(
@@ -349,6 +380,7 @@
 			post( 'resource_hints_delete', { id: button.dataset.id } )
 				.then( function () {
 					button.closest( 'tr' ).remove();
+					updateEmptyRow();
 				} )
 				.catch( function () {
 					button.disabled = false;
