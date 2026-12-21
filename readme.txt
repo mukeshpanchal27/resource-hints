@@ -36,7 +36,7 @@ The plugin stores all hints in one option. It adds no database table and runs no
 1. In the WordPress admin, go to **Plugins > Add New Plugin**, and select **Upload Plugin**.
 2. Choose the `resource-hints.zip` file, and select **Install Now**.
 3. Select **Activate Plugin**.
-4. Go to **Resource Hints** in the admin menu.
+4. Go to **Settings > Resource Hints**.
 5. Choose a hint type, enter the URL, and select **Add hint**.
 
 To install the plugin by hand, upload the `resource-hints` folder to `/wp-content/plugins/`, then activate it on the **Plugins** screen.

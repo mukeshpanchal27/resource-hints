@@ -26,6 +26,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Resource_Hints_Admin {
 
 	/**
+	 * Slug of the plugin screen, in the page query argument of its URL.
+	 *
+	 * @since 1.0.0
+	 * @var string
+	 */
+	const PAGE_SLUG = 'resource_hints';
+
+	/**
 	 * The ID of this plugin.
 	 *
 	 * @since    1.0.0
@@ -118,19 +126,47 @@ class Resource_Hints_Admin {
 	}
 
 	/**
-	 * Adds the plugin screen to the admin menu.
+	 * Adds the plugin screen to the Settings menu.
+	 *
+	 * The plugin has one screen, so it uses a submenu instead of its own top-level menu.
 	 *
 	 * @since 1.0.0
 	 */
-	public function resource_hints_master_admin_menu_page() {
-		$this->page_hook = add_menu_page(
+	public function add_settings_page() {
+		$this->page_hook = add_options_page(
 			__( 'Resource Hints', 'resource-hints' ),
 			__( 'Resource Hints', 'resource-hints' ),
 			'manage_options',
-			'resource_hints',
-			array( $this, 'resource_hints_callback' ),
-			'dashicons-admin-site',
+			self::PAGE_SLUG,
+			array( $this, 'resource_hints_callback' )
 		);
+	}
+
+	/**
+	 * Returns the URL of the plugin screen.
+	 *
+	 * @since 1.0.0
+	 * @return string The URL.
+	 */
+	public static function get_page_url() {
+		return admin_url( 'options-general.php?page=' . self::PAGE_SLUG );
+	}
+
+	/**
+	 * Adds a Settings link to the plugin's row on the Plugins screen.
+	 *
+	 * @since 1.0.0
+	 * @param string[] $links The plugin action links.
+	 * @return string[] The links, with the Settings link first.
+	 */
+	public function add_action_links( $links ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return $links;
+		}
+
+		$settings = '<a href="' . esc_url( self::get_page_url() ) . '">' . esc_html__( 'Settings', 'resource-hints' ) . '</a>';
+
+		return array_merge( array( 'settings' => $settings ), $links );
 	}
 
 
@@ -629,7 +665,7 @@ class Resource_Hints_Admin {
 			)
 		);
 
-		wp_safe_redirect( admin_url( 'admin.php?page=resource_hints&resource-hints-updated=1#resource-hints-speculative-loading' ) );
+		wp_safe_redirect( add_query_arg( 'resource-hints-updated', '1', self::get_page_url() ) . '#resource-hints-speculative-loading' );
 		exit;
 	}
 
