@@ -3,7 +3,7 @@
  * Finds third-party origins on the front page.
  *
  * @link       https://mukeshpanchal.com
- * @since      1.2.0
+ * @since      1.0.0
  *
  * @package    Resource_Hints
  * @subpackage Resource_Hints/includes
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Fetches the front page, collects the origins of its external scripts, stylesheets,
  * fonts and images, and suggests a preconnect hint for each origin without a hint.
  *
- * @since      1.2.0
+ * @since      1.0.0
  * @package    Resource_Hints
  * @subpackage Resource_Hints/includes
  */
@@ -27,7 +27,7 @@ class Resource_Hints_Scanner {
 	/**
 	 * Name of the transient that keeps the last scan.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @var string
 	 */
 	const TRANSIENT = 'resource_hints_scan';
@@ -35,7 +35,7 @@ class Resource_Hints_Scanner {
 	/**
 	 * Most external stylesheets to fetch in one scan, to find font and image origins.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @var int
 	 */
 	const MAX_STYLESHEETS = 5;
@@ -43,7 +43,7 @@ class Resource_Hints_Scanner {
 	/**
 	 * File extensions of web fonts.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @var string[]
 	 */
 	const FONT_EXTENSIONS = array( 'woff2', 'woff', 'ttf', 'otf', 'eot' );
@@ -51,7 +51,7 @@ class Resource_Hints_Scanner {
 	/**
 	 * Returns the last scan, or scans the front page when there is none.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param bool $refresh Whether to scan again even when a recent scan exists.
 	 * @return array|WP_Error The scan, with scanned_at (Unix time) and origins (origin => list of
 	 *                        resource types) keys, or an error when the front page cannot be fetched.
@@ -120,7 +120,7 @@ class Resource_Hints_Scanner {
 	 * dns-prefetch hint. Suggests crossorigin="anonymous" for origins that serve fonts,
 	 * because browsers fetch fonts in CORS mode.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param array $scan A scan from scan().
 	 * @return array[] Suggestions with origin, types and crossorigin keys.
 	 */
@@ -153,7 +153,7 @@ class Resource_Hints_Scanner {
 	/**
 	 * Collects origins from the HTML of a page.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param string $html    The HTML.
 	 * @param array  $origins Origins found so far. Changed in place.
 	 * @return string[] URLs of the external stylesheets on the page.
@@ -199,7 +199,7 @@ class Resource_Hints_Scanner {
 	/**
 	 * Collects font and image origins from the url() values in CSS.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param string $css     The CSS.
 	 * @param string $base    URL that relative URLs in the CSS are relative to.
 	 * @param array  $origins Origins found so far. Changed in place.
@@ -221,7 +221,7 @@ class Resource_Hints_Scanner {
 	/**
 	 * Returns the origin of a URL.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param string $url An absolute or protocol-relative URL.
 	 * @return string The origin, such as https://example.com, or an empty string.
 	 */
@@ -250,7 +250,7 @@ class Resource_Hints_Scanner {
 	/**
 	 * Adds the origin of a URL found on the page.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param array       $origins Origins found so far. Changed in place.
 	 * @param string|null $url     The URL from the page.
 	 * @param string      $base    URL that a protocol-relative URL takes its scheme from.
@@ -281,7 +281,7 @@ class Resource_Hints_Scanner {
 	/**
 	 * Records that an origin serves a resource type.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param array  $origins Origins found so far. Changed in place.
 	 * @param string $origin  The origin.
 	 * @param string $type    The resource type.

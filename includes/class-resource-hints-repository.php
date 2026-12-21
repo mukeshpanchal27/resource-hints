@@ -3,7 +3,7 @@
  * Reads and writes the saved resource hints.
  *
  * @link       https://mukeshpanchal.com
- * @since      1.2.0
+ * @since      1.0.0
  *
  * @package    Resource_Hints
  * @subpackage Resource_Hints/includes
@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - enabled     (bool)   Whether the hint is printed.
  * - created     (string) Date and time in the MySQL format, in the site time zone.
  *
- * @since      1.2.0
+ * @since      1.0.0
  * @package    Resource_Hints
  * @subpackage Resource_Hints/includes
  */
@@ -38,7 +38,7 @@ class Resource_Hints_Repository {
 	/**
 	 * Name of the option that stores the hints.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @var string
 	 */
 	const OPTION = 'resource_hints';
@@ -46,7 +46,7 @@ class Resource_Hints_Repository {
 	/**
 	 * Page types a hint can be restricted to. applies_to_current_page() checks each one.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @var string[]
 	 */
 	const LOAD_ON = array( 'all', 'front_page', 'single', 'page', 'archive' );
@@ -54,7 +54,7 @@ class Resource_Hints_Repository {
 	/**
 	 * Returns all hints, in the order they were added.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @return array[] The hints.
 	 */
 	public static function all() {
@@ -70,7 +70,7 @@ class Resource_Hints_Repository {
 	/**
 	 * Returns the hints that are switched on.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @return array[] The hints.
 	 */
 	public static function active() {
@@ -89,7 +89,7 @@ class Resource_Hints_Repository {
 	 *
 	 * A page gets the hints for all pages plus the hints for its own page type.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @return int The number of preconnect hints.
 	 */
 	public static function max_preconnects_per_page() {
@@ -115,7 +115,7 @@ class Resource_Hints_Repository {
 	 *
 	 * Uses conditional tags, so call it only after the main query runs, such as in wp_head.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param array $hint The hint.
 	 * @return bool Whether the hint applies to the current page.
 	 */
@@ -137,7 +137,7 @@ class Resource_Hints_Repository {
 	/**
 	 * Returns one hint.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param string $id The hint ID.
 	 * @return array|null The hint, or null when no hint has this ID.
 	 */
@@ -156,7 +156,7 @@ class Resource_Hints_Repository {
 	 *
 	 * The caller must validate the values first.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param array $data The hint values. id and created are filled in when missing.
 	 * @return array|false The saved hint, or false when saving failed.
 	 */
@@ -177,7 +177,7 @@ class Resource_Hints_Repository {
 	/**
 	 * Changes the values of one hint.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param string $id      The hint ID.
 	 * @param array  $changes The values to change. The id cannot change.
 	 * @return array|false The updated hint, or false when the hint does not exist or saving failed.
@@ -206,7 +206,7 @@ class Resource_Hints_Repository {
 	/**
 	 * Deletes one hint.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param string $id The hint ID.
 	 * @return bool Whether the hint existed and was deleted.
 	 */
@@ -231,7 +231,7 @@ class Resource_Hints_Repository {
 	/**
 	 * Replaces all hints.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param array[] $hints The hints.
 	 * @return bool Whether the hints are stored. True also when nothing changed.
 	 */
@@ -249,7 +249,7 @@ class Resource_Hints_Repository {
 	/**
 	 * Gives a hint every key with the right type.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param array $hint A stored or new hint.
 	 * @return array The hint.
 	 */

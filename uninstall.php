@@ -32,7 +32,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 /**
  * Deletes the plugin data of the current site.
  *
- * @since 1.2.0
+ * @since 1.0.0
  */
 function resource_hints_uninstall_site() {
 	global $wpdb;
@@ -42,8 +42,8 @@ function resource_hints_uninstall_site() {
 	delete_option( 'resource_hints_speculative_loading' );
 	delete_transient( 'resource_hints_scan' );
 
-	// Versions before 1.2.0 stored hints in a custom table.
-	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'resource_hints_table' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Removes the table that versions before 1.2.0 used.
+	// The GitHub version of the plugin stored hints in a custom table.
+	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'resource_hints_table' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Removes the table that the GitHub version used.
 }
 
 if ( is_multisite() ) {

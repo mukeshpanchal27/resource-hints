@@ -29,7 +29,11 @@ class Resource_Hints_Activator {
 	/**
 	 * Version of the stored data. Raise it when an upgrade step is added to maybe_upgrade().
 	 *
-	 * @since 1.1.0
+	 * This is the version of the data format, not of the plugin. Data versions 1.1.0 and
+	 * 1.2.0 upgrade the data of the plugin version that was on GitHub before the first
+	 * WordPress.org release. Sites store this value, so do not lower or renumber it.
+	 *
+	 * @since 1.0.0
 	 * @var string
 	 */
 	const DB_VERSION = '1.2.0';
@@ -37,7 +41,7 @@ class Resource_Hints_Activator {
 	/**
 	 * Name of the option that stores the data version of the site.
 	 *
-	 * @since 1.1.0
+	 * @since 1.0.0
 	 * @var string
 	 */
 	const DB_VERSION_OPTION = 'resource_hints_db_version';
@@ -57,7 +61,7 @@ class Resource_Hints_Activator {
 	 *
 	 * Activation hooks do not run when a plugin is updated, so this runs on plugins_loaded.
 	 *
-	 * @since 1.1.0
+	 * @since 1.0.0
 	 */
 	public static function maybe_upgrade() {
 		$version = get_option( self::DB_VERSION_OPTION, '1.0.0' );
@@ -71,7 +75,7 @@ class Resource_Hints_Activator {
 		$has_table  = self::legacy_table_exists();
 
 		if ( $has_table && version_compare( $version, '1.1.0', '<' ) ) {
-			// 1.0.0 saved crossorigin as "true" or "false", which browsers do not recognize.
+			// The GitHub version saved crossorigin as "true" or "false", which browsers do not recognize.
 			// phpcs:disable WordPress.DB.DirectDatabaseQuery -- One-time upgrade of the old table.
 			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET crossorigin = %s WHERE crossorigin = %s', $table_name, 'anonymous', 'true' ) );
 			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET crossorigin = %s WHERE crossorigin = %s', $table_name, '', 'false' ) );
@@ -79,7 +83,7 @@ class Resource_Hints_Activator {
 		}
 
 		if ( $has_table && version_compare( $version, '1.2.0', '<' ) ) {
-			// 1.2.0 stores hints in an option. Copy the rows, then drop the table.
+			// Data version 1.2.0 stores hints in an option. Copy the rows, then drop the table.
 			$rows  = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id ASC', $table_name ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- One-time upgrade of the old table.
 			$hints = Resource_Hints_Repository::all();
 
@@ -107,9 +111,9 @@ class Resource_Hints_Activator {
 	}
 
 	/**
-	 * Returns the name of the table that versions before 1.2.0 used.
+	 * Returns the name of the table that the GitHub version of the plugin used.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @return string The table name.
 	 */
 	public static function legacy_table_name() {
@@ -118,9 +122,9 @@ class Resource_Hints_Activator {
 	}
 
 	/**
-	 * Checks whether the table from versions before 1.2.0 exists.
+	 * Checks whether the table from the GitHub version of the plugin exists.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @return bool Whether the table exists.
 	 */
 	public static function legacy_table_exists() {
