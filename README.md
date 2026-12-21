@@ -20,7 +20,7 @@ composer install # installs PHPCS and PHPUnit
 npm start        # starts WordPress at http://localhost:8888
 ```
 
-Log in at http://localhost:8888/wp-admin with the user `admin` and the password `password`, then open **Resource Hints** in the admin menu. The site also has the Plugin Check plugin active.
+Log in at http://localhost:8888/wp-admin with the user `admin` and the password `password`, then open **Resource Hints** in the admin menu.
 
 | Command | What it does |
 |---|---|
@@ -28,16 +28,9 @@ Log in at http://localhost:8888/wp-admin with the user `admin` and the password 
 | `npm stop` | Stops the site. |
 | `npm run cli -- <command>` | Runs a WP-CLI command, for example `npm run cli -- plugin list`. |
 | `npm run test:php` | Runs the PHPUnit tests. |
-| `npm run logs:php` | Shows `wp-content/debug.log`. |
 | `npm run wp-env -- destroy` | Deletes the site and its data. |
 
-How the site is set up, in `.wp-env.json`:
-
-- It runs the latest WordPress on PHP 8.3, the plugin from this folder, and Plugin Check.
-- PHP errors go to `wp-content/debug.log`, not to the screen. Errors on the screen would break the JSON responses of the admin screen.
-- `tools/wp-env/after-start.php` runs after each start. On a fresh site, it activates Twenty Twenty-Five and sets pretty permalinks. It does not change a theme or permalinks that you chose.
-- `tools/wp-env/mu-plugins/` is mapped to `wp-content/mu-plugins/`. Its loopback plugin lets the site fetch its own pages, which the front-page scan needs. Inside Docker, nothing listens on port 8888. This plugin is for local development only, and the plugin release does not include it.
-- The scripts assume this repository's folder is named `resource-hints`, because `wp-env` uses the folder name as the plugin folder name.
+`.wp-env.json` runs the latest WordPress with the plugin from this folder. The npm scripts assume this repository's folder is named `resource-hints`, because `wp-env` uses the folder name as the plugin folder name.
 
 ## Code structure
 
@@ -51,14 +44,13 @@ How the site is set up, in `.wp-env.json`:
 | `public/class-resource-hints-public.php` | Adds hints to the `wp_resource_hints` filter |
 | `uninstall.php` | Deletes plugin data |
 | `tests/` | PHPUnit tests |
-| `tools/wp-env/` | Local development helpers for `wp-env`. Not part of the plugin release. |
 
 ## Translations
 
 After you change a translatable string, regenerate the POT file:
 
 ```sh
-npm run cli -- i18n make-pot wp-content/plugins/resource-hints wp-content/plugins/resource-hints/languages/resource-hints.pot --domain=resource-hints --exclude=node_modules,vendor,tests,tools
+npm run cli -- i18n make-pot wp-content/plugins/resource-hints wp-content/plugins/resource-hints/languages/resource-hints.pot --domain=resource-hints --exclude=node_modules,vendor,tests
 ```
 
 ## Coding standards
