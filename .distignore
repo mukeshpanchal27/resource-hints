@@ -20,3 +20,5 @@
 /phpcs.xml.dist
 /phpunit.xml.dist
 /README.md
+/AGENTS.md
+/CLAUDE.md
