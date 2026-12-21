@@ -9,6 +9,11 @@
  * @subpackage Resource_Hints/includes
  */
 
+// Exit if this file is loaded directly, outside WordPress.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Stores all hints as one array in an autoloaded option.
  *
