@@ -204,20 +204,6 @@ class Test_Resource_Hints_Public extends WP_UnitTestCase {
 		);
 	}
 
-	public function test_existing_prerender_hint_still_prints() {
-		Resource_Hints_Repository::add(
-			array(
-				'rel'  => 'prerender',
-				'href' => 'https://example.com/next/',
-			)
-		);
-
-		$this->assertSame(
-			array( array( 'href' => 'https://example.com/next/' ) ),
-			apply_filters( 'wp_resource_hints', array(), 'prerender' )
-		);
-	}
-
 	/**
 	 * Returns page types, the page to visit, and whether a hint for that page type prints there.
 	 *

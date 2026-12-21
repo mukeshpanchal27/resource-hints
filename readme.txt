@@ -77,8 +77,6 @@ Browsers no longer do a full prerender for `<link rel="prerender">`, so the plug
 
 To prerender pages, set the Speculative Loading mode to "Prerender" on the plugin screen.
 
-If your site already has prerender hints, they still print, and the admin screen marks them as deprecated. Delete them when you no longer need them.
-
 = Does the plugin add hints on every page? =
 
 By default, yes. When you add a hint, you can choose to load it only on the front page, on single posts, on pages, or on archives and the blog page. A hint that a page does not use wastes bandwidth, so restrict hints that only one kind of page needs.
@@ -111,7 +109,6 @@ The plugin deletes its hints, its Speculative Loading settings and its cached sc
 * Enhancement: Restrict a hint to one kind of page.
 * Enhancement: Suggest preconnect hints for the other sites that the front page loads files from.
 * Enhancement: Warn when a page gets more than four preconnect hints.
-* Deprecation: Remove the prerender option. Existing prerender hints still print, and the admin screen marks them as deprecated.
 * Enhancement: Load admin files only on the plugin screen, and no files on the front end.
 * Enhancement: Make all strings translatable.
 * Enhancement: Clean up all plugin data on uninstall.
