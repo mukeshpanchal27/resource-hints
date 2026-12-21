@@ -9,6 +9,11 @@
  * @subpackage Resource_Hints/includes
  */
 
+// Exit if this file is loaded directly, outside WordPress.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Fetches the front page, collects the origins of its external scripts, stylesheets,
  * fonts and images, and suggests a preconnect hint for each origin without a hint.

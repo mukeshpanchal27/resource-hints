@@ -9,6 +9,11 @@
  * @subpackage Resource_Hints/admin
  */
 
+// Exit if this file is loaded directly, outside WordPress.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * The admin-specific functionality of the plugin.
  *

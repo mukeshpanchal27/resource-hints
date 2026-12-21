@@ -9,6 +9,11 @@
  * @subpackage Resource_Hints/public
  */
 
+// Exit if this file is loaded directly, outside WordPress.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * The public-facing functionality of the plugin.
  *

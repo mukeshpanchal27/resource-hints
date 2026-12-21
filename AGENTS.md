@@ -53,6 +53,7 @@ Before you finish a change, run `composer lint`, `npm run lint:js` and `npm run 
 - **Storage:** store hints in the `resource_hints` option through `Resource_Hints_Repository`. Do not add database tables.
 - **Data changes:** if you change how stored data looks, raise `Resource_Hints_Activator::DB_VERSION` and add an upgrade step to `maybe_upgrade()`. Add a test for the upgrade step.
 - **Security:** every AJAX and admin-post handler checks a nonce and `current_user_can( 'manage_options' )`. Check values against the allowed lists in `Resource_Hints_Admin`, sanitize input, and escape output.
+- **Direct access:** start every PHP file, except `uninstall.php` and the `index.php` placeholders, with `if ( ! defined( 'ABSPATH' ) ) { exit; }` after the file comment.
 - **Assets:** load admin CSS and JavaScript only on the plugin's own screen.
 - **Tests:** add or update PHPUnit tests for each behaviour change. Tests use the WordPress test library and PHPUnit 9, with the Yoast polyfills. Do not move to PHPUnit 10.
 - **Release files:** when you add a development-only file or folder, add it to `.distignore`. Plugin Check runs on the zip built from that list.

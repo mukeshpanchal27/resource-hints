@@ -7,13 +7,11 @@
  * registers the activation and deactivation functions, and defines a function
  * that starts the plugin.
  *
- * @link              https://mukeshpanchal.com
  * @since             1.0.0
  * @package           Resource_Hints
  *
  * @wordpress-plugin
  * Plugin Name:       Resource Hints
- * Plugin URI:        https://mukeshpanchal.com
  * Description:       Add dns-prefetch, preconnect, prefetch and preload hints to your site from an admin screen.
  * Version:           1.0.0
  * Requires at least: 7.0
@@ -26,15 +24,13 @@
  * Domain Path:       /languages
  */
 
-// If this file is called directly, abort.
-if ( ! defined( 'WPINC' ) ) {
-	die;
+// Exit if this file is loaded directly, outside WordPress.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
 /**
- * Currently plugin version.
- * Start at version 1.0.0 and use SemVer - https://semver.org
- * Rename this for your plugin and update it as you release new versions.
+ * The plugin version. It follows Semantic Versioning, https://semver.org.
  */
 define( 'RESOURCE_HINTS_VERSION', '1.0.0' );
 
