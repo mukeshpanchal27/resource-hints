@@ -1,8 +1,12 @@
 # Resource Hints
 
-A WordPress plugin that adds `dns-prefetch`, `preconnect` and `prefetch` resource hints from an admin screen. It prints them through the core `wp_resource_hints` filter.
+A WordPress plugin that adds `dns-prefetch`, `preconnect`, `prefetch` and `preload` resource hints from an admin screen.
 
-See [`readme.txt`](readme.txt) for the user documentation.
+- It prints the hints through the core `wp_resource_hints` and `wp_preload_resources` filters.
+- It scans the front page and suggests origins to preconnect to.
+- It has settings for the Speculative Loading feature in WordPress 6.8 and later.
+
+See [`readme.txt`](readme.txt) for the user documentation. AI coding agents should read [`AGENTS.md`](AGENTS.md).
 
 ## Requirements
 
@@ -40,8 +44,10 @@ Log in at http://localhost:8888/wp-admin with the user `admin` and the password 
 | `includes/class-resource-hints.php` | Registers all hooks |
 | `includes/class-resource-hints-repository.php` | Reads and writes hints in the `resource_hints` option |
 | `includes/class-resource-hints-activator.php` | Data upgrades between versions |
+| `includes/class-resource-hints-speculation.php` | Speculative Loading settings |
+| `includes/class-resource-hints-scanner.php` | Front-page scan and preconnect suggestions |
 | `admin/` | Admin screen and its AJAX actions |
-| `public/class-resource-hints-public.php` | Adds hints to the `wp_resource_hints` filter |
+| `public/class-resource-hints-public.php` | Adds hints to the `wp_resource_hints` and `wp_preload_resources` filters |
 | `uninstall.php` | Deletes plugin data |
 | `tests/` | PHPUnit tests |
 
