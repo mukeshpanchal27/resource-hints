@@ -11,8 +11,7 @@
 		"start": "wp-env start",
 		"stop": "wp-env stop",
 		"cli": "wp-env run cli wp",
-		"test:php": "wp-env run cli --env-cwd=wp-content/plugins/resource-hints vendor/bin/phpunit",
-		"logs:php": "wp-env run cli tail -n 50 -f wp-content/debug.log"
+		"test:php": "wp-env run cli --env-cwd=wp-content/plugins/resource-hints vendor/bin/phpunit"
 	},
 	"devDependencies": {
 		"@wordpress/env": "12.4.1"
