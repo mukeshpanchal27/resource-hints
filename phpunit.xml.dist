@@ -5,6 +5,13 @@
 	colors="true"
 	beStrictAboutTestsThatDoNotTestAnything="true"
 >
+	<php>
+		<!--
+			The wp-env test config uses the dev site's database and reads its table prefix
+			from this variable. Without it, the tests use wp_ and reinstall the dev site.
+		-->
+		<env name="WORDPRESS_TABLE_PREFIX" value="wptests_" force="true"/>
+	</php>
 	<testsuites>
 		<testsuite name="resource-hints">
 			<directory prefix="test-" suffix=".php">./tests/</directory>
