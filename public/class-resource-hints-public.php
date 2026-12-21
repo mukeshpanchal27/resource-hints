@@ -63,7 +63,7 @@ class Resource_Hints_Public {
 	 * Filters wp_resource_hints. Core calls the filter once for each relation type, escapes
 	 * the attributes, and removes duplicate URLs.
 	 *
-	 * @since 1.1.0
+	 * @since 1.0.0
 	 * @param array  $urls          URLs or attribute arrays for this relation type.
 	 * @param string $relation_type The relation type, such as dns-prefetch or preconnect.
 	 * @return array The URLs with the saved hints added.
@@ -97,7 +97,7 @@ class Resource_Hints_Public {
 	 * Filters wp_preload_resources, which WordPress 6.1 added. Core escapes the attributes,
 	 * removes duplicate URLs and skips resources without an as value.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param array[] $resources The resources to preload.
 	 * @return array[] The resources with the saved preload hints added.
 	 */
@@ -135,7 +135,7 @@ class Resource_Hints_Public {
 	/**
 	 * Returns the active hints that apply to the current page.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @return array[] The hints.
 	 */
 	private function get_hints_for_current_page() {

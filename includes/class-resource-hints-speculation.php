@@ -3,7 +3,7 @@
  * Settings for core Speculative Loading.
  *
  * @link       https://mukeshpanchal.com
- * @since      1.2.0
+ * @since      1.0.0
  *
  * @package    Resource_Hints
  * @subpackage Resource_Hints/includes
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Stores the Speculative Loading settings and applies them through the
  * core wp_speculation_rules_configuration filter.
  *
- * @since      1.2.0
+ * @since      1.0.0
  * @package    Resource_Hints
  * @subpackage Resource_Hints/includes
  */
@@ -27,7 +27,7 @@ class Resource_Hints_Speculation {
 	/**
 	 * Name of the option that stores the settings.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @var string
 	 */
 	const OPTION = 'resource_hints_speculative_loading';
@@ -35,7 +35,7 @@ class Resource_Hints_Speculation {
 	/**
 	 * Allowed mode settings. "default" keeps the core value, and "disabled" turns speculative loading off.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @var string[]
 	 */
 	const MODES = array( 'default', 'prefetch', 'prerender', 'disabled' );
@@ -45,7 +45,7 @@ class Resource_Hints_Speculation {
 	 *
 	 * Core does not allow "immediate" for document-level rules, so it is not offered.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @var string[]
 	 */
 	const EAGERNESS = array( 'default', 'conservative', 'moderate', 'eager' );
@@ -55,7 +55,7 @@ class Resource_Hints_Speculation {
 	 *
 	 * That plugin has its own settings, so this plugin does not apply its settings next to it.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @return bool Whether the plugin is active.
 	 */
 	public static function is_standalone_plugin_active() {
@@ -65,7 +65,7 @@ class Resource_Hints_Speculation {
 	/**
 	 * Returns the saved settings.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @return array{mode: string, eagerness: string, exclude_paths: string[]} The settings.
 	 */
 	public static function get_settings() {
@@ -77,7 +77,7 @@ class Resource_Hints_Speculation {
 	/**
 	 * Saves the settings.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param array $settings The settings, with mode, eagerness and exclude_paths keys.
 	 * @return array{mode: string, eagerness: string, exclude_paths: string[]} The saved settings.
 	 */
@@ -91,7 +91,7 @@ class Resource_Hints_Speculation {
 	/**
 	 * Replaces unknown values with "default", and removes invalid exclusion paths.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param array $settings The settings.
 	 * @return array{mode: string, eagerness: string, exclude_paths: string[]} The settings.
 	 */
@@ -113,7 +113,7 @@ class Resource_Hints_Speculation {
 	 * Keeps each pattern that starts with a slash, such as /cart/*, and drops empty lines,
 	 * lines with spaces inside, other lines and duplicates.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param string|string[] $paths A list of patterns, or text with one pattern per line.
 	 * @return string[] The patterns.
 	 */
@@ -151,7 +151,7 @@ class Resource_Hints_Speculation {
 	 * Filters wp_speculation_rules_href_exclude_paths. Core makes each path relative to the
 	 * home URL and removes duplicates.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param string[] $paths The path patterns to exclude.
 	 * @return string[] The patterns with the saved ones added.
 	 */
@@ -170,7 +170,7 @@ class Resource_Hints_Speculation {
 	 * sites without pretty permalinks. This method keeps that null, so it never turns
 	 * speculative loading on where core turns it off.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param array|null $config The configuration, with mode and eagerness keys, or null.
 	 * @return array|null The configuration, or null to turn speculative loading off.
 	 */

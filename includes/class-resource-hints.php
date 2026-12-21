@@ -139,7 +139,7 @@ class Resource_Hints {
 	 * WordPress loads the plugin's translations on its own, since version 4.6, so the plugin
 	 * does not call load_plugin_textdomain().
 	 *
-	 * @since    1.2.0
+	 * @since    1.0.0
 	 * @access   private
 	 */
 	private function define_upgrade_hooks() {

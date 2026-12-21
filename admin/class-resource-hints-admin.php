@@ -59,7 +59,7 @@ class Resource_Hints_Admin {
 	/**
 	 * Hook suffix of the plugin screen, set when the menu page is added.
 	 *
-	 * @since    1.2.0
+	 * @since    1.0.0
 	 * @access   private
 	 * @var      string    $page_hook    The hook suffix.
 	 */
@@ -137,7 +137,7 @@ class Resource_Hints_Admin {
 	/**
 	 * Hint types the admin form accepts.
 	 *
-	 * @since 1.1.0
+	 * @since 1.0.0
 	 * @var string[]
 	 */
 	const ALLOWED_RELS = array( 'dns-prefetch', 'preconnect', 'prefetch', 'preload' );
@@ -145,7 +145,7 @@ class Resource_Hints_Admin {
 	/**
 	 * Values the admin form accepts for the as attribute of a prefetch hint.
 	 *
-	 * @since 1.1.0
+	 * @since 1.0.0
 	 * @var string[]
 	 */
 	const ALLOWED_AS = array( 'style', 'script', 'image' );
@@ -153,7 +153,7 @@ class Resource_Hints_Admin {
 	/**
 	 * Values the admin form accepts for the as attribute of a preload hint.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @var string[]
 	 */
 	const ALLOWED_PRELOAD_AS = array( 'font', 'image', 'script', 'style', 'fetch' );
@@ -163,7 +163,7 @@ class Resource_Hints_Admin {
 	 *
 	 * An empty string means the attribute is not printed.
 	 *
-	 * @since 1.1.0
+	 * @since 1.0.0
 	 * @var string[]
 	 */
 	const ALLOWED_CROSSORIGIN = array( '', 'anonymous', 'use-credentials' );
@@ -262,7 +262,7 @@ class Resource_Hints_Admin {
 	/**
 	 * Sends a 400 JSON error with a message for the admin form, and stops.
 	 *
-	 * @since 1.1.0
+	 * @since 1.0.0
 	 * @param string $message The message to show.
 	 */
 	private function send_validation_error( $message ) {
@@ -274,7 +274,7 @@ class Resource_Hints_Admin {
 	 *
 	 * Handles the resource_hints_toggle AJAX action.
 	 *
-	 * @since 1.1.0
+	 * @since 1.0.0
 	 */
 	public function resource_hints_toggle() {
 
@@ -314,7 +314,7 @@ class Resource_Hints_Admin {
 	 *
 	 * Handles the resource_hints_delete AJAX action.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 */
 	public function resource_hints_delete() {
 
@@ -351,7 +351,7 @@ class Resource_Hints_Admin {
 	 *
 	 * Handles the resource_hints_scan AJAX action.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 */
 	public function resource_hints_scan() {
 
@@ -387,7 +387,7 @@ class Resource_Hints_Admin {
 	/**
 	 * Prints the section that suggests preconnect hints.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 */
 	private function print_scanner_section() {
 		?>
@@ -415,7 +415,7 @@ class Resource_Hints_Admin {
 	/**
 	 * Returns the labels of the page types a hint can load on.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @return string[] Labels, keyed by the values in Resource_Hints_Repository::LOAD_ON.
 	 */
 	private function get_load_on_labels() {
@@ -431,7 +431,7 @@ class Resource_Hints_Admin {
 	/**
 	 * Most preconnect hints a page should get. Lighthouse warns above this number.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @var int
 	 */
 	const MAX_PRECONNECTS = 4;
@@ -439,7 +439,7 @@ class Resource_Hints_Admin {
 	/**
 	 * Prints a warning when a page gets more preconnect hints than MAX_PRECONNECTS.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 */
 	private function print_preconnect_warning() {
 		$count = Resource_Hints_Repository::max_preconnects_per_page();
@@ -470,7 +470,7 @@ class Resource_Hints_Admin {
 	 * Browsers no longer do a full prerender for link rel="prerender", so the form no longer
 	 * offers it. Existing prerender hints still print until the admin deletes them.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 */
 	private function print_prerender_notice() {
 		$prerender_hints = array_filter(
@@ -504,7 +504,7 @@ class Resource_Hints_Admin {
 	/**
 	 * Returns where to send admins who want to configure Speculative Loading.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @return string The settings section on this screen when it is shown, or else the core dev note.
 	 */
 	private function get_speculation_link() {
@@ -518,7 +518,7 @@ class Resource_Hints_Admin {
 	/**
 	 * Prints the Speculative Loading settings section.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 */
 	private function print_speculation_section() {
 		?>
@@ -611,7 +611,7 @@ class Resource_Hints_Admin {
 	 *
 	 * Handles the resource_hints_speculation admin-post action.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 */
 	public function save_speculation_settings() {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -636,7 +636,7 @@ class Resource_Hints_Admin {
 	/**
 	 * Returns the attributes of a hint that apply on top of rel and href.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param array $hint The hint.
 	 * @return string[] Values such as as="font", keyed by attribute name.
 	 */
@@ -658,7 +658,7 @@ class Resource_Hints_Admin {
 	 * The screen also prints an empty row in a template element. The JavaScript clones it
 	 * for hints that it adds, and fills the elements that have a data-field attribute.
 	 *
-	 * @since 1.2.0
+	 * @since 1.0.0
 	 * @param array $hint The hint. Empty for the template row.
 	 */
 	private function print_hint_row( array $hint ) {
