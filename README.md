@@ -69,7 +69,15 @@ composer lint     # report problems
 composer format   # fix the problems that can be fixed automatically
 ```
 
-GitHub Actions runs `composer lint` on every pull request.
+The JavaScript follows the WordPress JavaScript Coding Standards, through ESLint and `@wordpress/eslint-plugin`. The settings are in `eslint.config.cjs`.
+
+```sh
+npm install
+npm run lint:js     # report problems
+npm run format:js   # fix the problems that can be fixed automatically
+```
+
+GitHub Actions runs `composer lint` and `npm run lint:js` on every pull request.
 
 ## Tests
 

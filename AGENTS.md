@@ -22,11 +22,13 @@ npm start                    # WordPress at http://localhost:8888, user admin, p
 npm run test:php             # PHPUnit, inside wp-env
 composer lint                # PHPCS
 composer format              # PHPCBF
+npm run lint:js              # ESLint
+npm run format:js            # ESLint with --fix
 typos                        # spelling, if typos is installed
 npm run cli -- <command>     # WP-CLI on the local site
 ```
 
-Before you finish a change, run `composer lint` and `npm run test:php`. Both must pass. CI also runs Plugin Check and typos on every pull request.
+Before you finish a change, run `composer lint`, `npm run lint:js` and `npm run test:php`. All three must pass. CI also runs Plugin Check and typos on every pull request.
 
 ## Code map
 

@@ -12,9 +12,14 @@
 		"start": "wp-env start",
 		"stop": "wp-env stop",
 		"cli": "wp-env run cli wp",
-		"test:php": "wp-env run cli --env-cwd=wp-content/plugins/resource-hints vendor/bin/phpunit"
+		"test:php": "wp-env run cli --env-cwd=wp-content/plugins/resource-hints vendor/bin/phpunit",
+		"lint:js": "eslint .",
+		"format:js": "eslint --fix ."
 	},
 	"devDependencies": {
-		"@wordpress/env": "12.4.1"
+		"@wordpress/env": "12.4.1",
+		"@wordpress/eslint-plugin": "30.0.1",
+		"eslint": "10.17.0",
+		"prettier": "npm:wp-prettier@3.9.6"
 	}
 }
