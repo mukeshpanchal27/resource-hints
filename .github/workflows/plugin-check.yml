@@ -34,8 +34,8 @@ jobs:
           unzip -q resource-hints.zip -d build
 
       # The action writes its own .wp-env.json in the workspace root. Remove the
-      # development configuration first, so its plugin mapping, must-use plugin
-      # and lifecycle script do not mix with the action's environment.
+      # development configuration first, so the action checks only the built zip
+      # and not the plugin folder that our configuration mounts.
       - name: Remove the development wp-env configuration
         run: rm -f .wp-env.json .wp-env.override.json
 

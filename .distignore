@@ -12,7 +12,6 @@
 /bin
 /node_modules
 /tests
-/tools
 /vendor
 /composer.json
 /composer.lock
