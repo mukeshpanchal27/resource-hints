@@ -4,7 +4,8 @@
 	"description": "Development tools for the Resource Hints WordPress plugin.",
 	"license": "GPL-2.0-or-later",
 	"engines": {
-		"node": ">=22.13.0"
+		"node": ">=24.18.0",
+		"npm": ">=11.16.0"
 	},
 	"scripts": {
 		"wp-env": "wp-env",
