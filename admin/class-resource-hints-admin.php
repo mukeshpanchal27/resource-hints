@@ -100,7 +100,11 @@ class Resource_Hints_Admin {
 					'confirmDelete' => __( 'Delete this resource hint?', 'resource-hints' ),
 					'deleteFailed'  => __( 'The resource hint could not be deleted.', 'resource-hints' ),
 					'saveFailed'    => __( 'The resource hint could not be saved.', 'resource-hints' ),
-					'delete'        => __( 'Delete', 'resource-hints' ),
+					'turnOn'        => __( 'Turn on', 'resource-hints' ),
+					'turnOff'       => __( 'Turn off', 'resource-hints' ),
+					'active'        => __( 'Active', 'resource-hints' ),
+					'inactive'      => __( 'Inactive', 'resource-hints' ),
+					'toggleFailed'  => __( 'The resource hint could not be changed.', 'resource-hints' ),
 					'scanning'      => __( 'Scanning the front page…', 'resource-hints' ),
 					/* translators: %s: Date and time of the scan. */
 					'scannedAt'     => __( 'Results from the scan at %s.', 'resource-hints' ),
@@ -630,145 +634,213 @@ class Resource_Hints_Admin {
 	}
 
 	/**
+	 * Returns the attributes of a hint that apply on top of rel and href.
+	 *
+	 * @since 1.2.0
+	 * @param array $hint The hint.
+	 * @return string[] Values such as as="font", keyed by attribute name.
+	 */
+	private function get_hint_details( array $hint ) {
+		$details = array();
+
+		foreach ( array( 'as', 'crossorigin', 'type', 'media' ) as $key ) {
+			if ( isset( $hint[ $key ] ) && '' !== $hint[ $key ] ) {
+				$details[ $key ] = $key . '="' . $hint[ $key ] . '"';
+			}
+		}
+
+		return $details;
+	}
+
+	/**
+	 * Prints one row of the hints table.
+	 *
+	 * The screen also prints an empty row in a template element. The JavaScript clones it
+	 * for hints that it adds, and fills the elements that have a data-field attribute.
+	 *
+	 * @since 1.2.0
+	 * @param array $hint The hint. Empty for the template row.
+	 */
+	private function print_hint_row( array $hint ) {
+		$hint = wp_parse_args(
+			$hint,
+			array(
+				'id'      => '',
+				'rel'     => '',
+				'href'    => '',
+				'load_on' => 'all',
+				'enabled' => true,
+				'created' => '',
+			)
+		);
+
+		$labels  = $this->get_load_on_labels();
+		$enabled = (bool) $hint['enabled'];
+		?>
+		<tr class="<?php echo esc_attr( $enabled ? 'active' : 'inactive' ); ?>" data-id="<?php echo esc_attr( $hint['id'] ); ?>">
+			<td class="column-href column-primary">
+				<strong data-field="href"><?php echo esc_html( $hint['href'] ); ?></strong>
+				<div class="row-actions">
+					<span class="toggle">
+						<button type="button" class="button-link resource-hints-toggle" data-id="<?php echo esc_attr( $hint['id'] ); ?>" data-enabled="<?php echo $enabled ? '1' : '0'; ?>"><?php echo $enabled ? esc_html__( 'Turn off', 'resource-hints' ) : esc_html__( 'Turn on', 'resource-hints' ); ?></button> |
+					</span>
+					<span class="delete">
+						<button type="button" class="button-link button-link-delete resource-hints-delete" data-id="<?php echo esc_attr( $hint['id'] ); ?>"><?php esc_html_e( 'Delete', 'resource-hints' ); ?></button>
+					</span>
+				</div>
+				<button type="button" class="toggle-row"><span class="screen-reader-text"><?php esc_html_e( 'Show more details', 'resource-hints' ); ?></span></button>
+			</td>
+			<td class="column-rel" data-colname="<?php esc_attr_e( 'Type', 'resource-hints' ); ?>">
+				<span data-field="rel"><?php echo esc_html( $hint['rel'] ); ?></span>
+				<?php if ( 'prerender' === $hint['rel'] ) : ?>
+					<span class="resource-hints-deprecated"><?php esc_html_e( '(deprecated)', 'resource-hints' ); ?></span>
+				<?php endif; ?>
+			</td>
+			<td class="column-details" data-colname="<?php esc_attr_e( 'Attributes', 'resource-hints' ); ?>" data-field="details">
+				<?php foreach ( $this->get_hint_details( $hint ) as $detail ) : ?>
+					<code><?php echo esc_html( $detail ); ?></code>
+				<?php endforeach; ?>
+			</td>
+			<td class="column-load-on" data-colname="<?php esc_attr_e( 'Load on', 'resource-hints' ); ?>" data-field="load_on"><?php echo esc_html( isset( $labels[ $hint['load_on'] ] ) ? $labels[ $hint['load_on'] ] : $hint['load_on'] ); ?></td>
+			<td class="column-status" data-colname="<?php esc_attr_e( 'Status', 'resource-hints' ); ?>" data-field="status"><?php echo $enabled ? esc_html__( 'Active', 'resource-hints' ) : esc_html__( 'Inactive', 'resource-hints' ); ?></td>
+			<td class="column-created" data-colname="<?php esc_attr_e( 'Added', 'resource-hints' ); ?>" data-field="created"><?php echo esc_html( $hint['created'] ); ?></td>
+		</tr>
+		<?php
+	}
+
+	/**
 	 * Prints the plugin screen.
 	 *
 	 * @since 1.0.0
 	 */
 	public function resource_hints_callback() {
-
-		$datalink = admin_url( 'admin-ajax.php' );
-
+		// Newest first, which matches where the JavaScript adds new hints.
+		$hints = array_reverse( Resource_Hints_Repository::all() );
 		?>
-
 		<div class="wrap">
+			<h1><?php esc_html_e( 'Resource Hints', 'resource-hints' ); ?></h1>
+
 			<?php $this->print_prerender_notice(); ?>
 			<?php $this->print_preconnect_warning(); ?>
 
-			<form method="post" class="resource_hints_form" id="resource_hints_form_id" data-url="<?php echo esc_attr( $datalink ); ?>">
+			<h2><?php esc_html_e( 'Add a hint', 'resource-hints' ); ?></h2>
+
+			<form method="post" id="resource_hints_form_id" data-url="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>">
 				<?php wp_nonce_field( 'resource_hints_form', 'resource_hints_nonce' ); ?>
 				<div class="notice notice-error inline resource-hints-error" role="alert" hidden><p></p></div>
 
-				<div class="form-row align-items-center">
-
-					<section class="option_section">
-
-						<div class="resource_hints_select">
-							<select id="rel" name="rel" class="resource_hints_selected" aria-label="<?php esc_attr_e( 'Hint type', 'resource-hints' ); ?>">
-								<option value="" selected><?php esc_html_e( 'Choose a hint type', 'resource-hints' ); ?></option>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><label for="rel"><?php esc_html_e( 'Hint type', 'resource-hints' ); ?></label></th>
+						<td>
+							<select id="rel" name="rel" required>
+								<option value=""><?php esc_html_e( 'Choose a hint type', 'resource-hints' ); ?></option>
 								<option value="dns-prefetch">dns-prefetch</option>
 								<option value="preconnect">preconnect</option>
 								<option value="prefetch">prefetch</option>
 								<option value="preload">preload</option>
 							</select>
-						</div>
-
-						<div class="resource_hints_select" id="as">
-							<select name="as" class="resource_hints_selected" aria-label="<?php esc_attr_e( 'Resource type (as)', 'resource-hints' ); ?>">
-								<option value="" selected><?php esc_html_e( 'as (optional)', 'resource-hints' ); ?></option>
+							<p class="description"><?php esc_html_e( 'dns-prefetch and preconnect set up a connection to another site early. prefetch downloads a file that the next page will probably need. preload downloads a file that this page needs soon.', 'resource-hints' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="href"><?php esc_html_e( 'URL', 'resource-hints' ); ?></label></th>
+						<td>
+							<input type="url" id="href" name="href" class="regular-text code" placeholder="https://example.com" required>
+							<p class="description"><?php esc_html_e( 'For dns-prefetch and preconnect, enter the origin only, such as https://fonts.gstatic.com.', 'resource-hints' ); ?></p>
+						</td>
+					</tr>
+					<tr id="as">
+						<th scope="row"><label for="resource-hints-as"><?php esc_html_e( 'Resource type (as)', 'resource-hints' ); ?></label></th>
+						<td>
+							<select id="resource-hints-as" name="as">
+								<option value=""><?php esc_html_e( 'None', 'resource-hints' ); ?></option>
 								<option value="style">style</option>
 								<option value="script">script</option>
 								<option value="image">image</option>
 								<option value="font" data-preload-only="1">font</option>
 								<option value="fetch" data-preload-only="1">fetch</option>
 							</select>
-						</div>
-
-						<div  class="resource_hints_select" id="crossorigin" >
-							<select name="crossorigin" class="resource_hints_selected" aria-label="<?php esc_attr_e( 'Cross-origin mode', 'resource-hints' ); ?>">
-								<option value="" selected><?php esc_html_e( 'crossorigin (optional)', 'resource-hints' ); ?></option>
+							<p class="description"><?php esc_html_e( 'A preload hint needs this value.', 'resource-hints' ); ?></p>
+						</td>
+					</tr>
+					<tr id="crossorigin">
+						<th scope="row"><label for="resource-hints-crossorigin"><?php esc_html_e( 'Cross-origin mode', 'resource-hints' ); ?></label></th>
+						<td>
+							<select id="resource-hints-crossorigin" name="crossorigin">
+								<option value=""><?php esc_html_e( 'None', 'resource-hints' ); ?></option>
 								<option value="anonymous">anonymous</option>
 								<option value="use-credentials">use-credentials</option>
 							</select>
-						</div>
-
-						<div class="resource_hints_select" id="load-on">
-							<select name="load_on" class="resource_hints_selected" aria-label="<?php esc_attr_e( 'Load on', 'resource-hints' ); ?>">
+							<p class="description"><?php esc_html_e( 'Choose anonymous for fonts and other files that load in CORS mode. Font preloads get it automatically.', 'resource-hints' ); ?></p>
+						</td>
+					</tr>
+					<tbody id="preload-fields">
+						<tr>
+							<th scope="row"><label for="resource-hints-type"><?php esc_html_e( 'MIME type', 'resource-hints' ); ?></label></th>
+							<td>
+								<input type="text" id="resource-hints-type" name="type" class="regular-text code" placeholder="font/woff2">
+								<p class="description"><?php esc_html_e( 'Optional. Browsers skip the preload when they do not support this type.', 'resource-hints' ); ?></p>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="resource-hints-media"><?php esc_html_e( 'Media query', 'resource-hints' ); ?></label></th>
+							<td>
+								<input type="text" id="resource-hints-media" name="media" class="regular-text code" placeholder="(min-width: 600px)">
+								<p class="description"><?php esc_html_e( 'Optional. The browser preloads the file only when the media query matches.', 'resource-hints' ); ?></p>
+							</td>
+						</tr>
+					</tbody>
+					<tr>
+						<th scope="row"><label for="resource-hints-load-on"><?php esc_html_e( 'Load on', 'resource-hints' ); ?></label></th>
+						<td>
+							<select id="resource-hints-load-on" name="load_on">
 								<?php foreach ( $this->get_load_on_labels() as $value => $label ) : ?>
 									<option value="<?php echo esc_attr( $value ); ?>"><?php echo esc_html( $label ); ?></option>
 								<?php endforeach; ?>
 							</select>
-						</div>
+						</td>
+					</tr>
+				</table>
 
-						<div class="resource_hints_select" id="preload-fields">
-							<input type="text" name="type" class="resource_hints_form_input" placeholder="<?php esc_attr_e( 'MIME type, such as font/woff2 (optional)', 'resource-hints' ); ?>" aria-label="<?php esc_attr_e( 'MIME type', 'resource-hints' ); ?>">
-							<input type="text" name="media" class="resource_hints_form_input" placeholder="<?php esc_attr_e( 'Media query (optional)', 'resource-hints' ); ?>" aria-label="<?php esc_attr_e( 'Media query', 'resource-hints' ); ?>">
-						</div>
-						
-					</section>    
-
-					<section class="input_section">
-						<div class="col-auto"  style="width: 50%;">
-							<input type="url" class="resource_hints_form_input" name="href" id="href" placeholder="https://example.com" aria-label="<?php esc_attr_e( 'URL', 'resource-hints' ); ?>">
-						</div>
-
-						<div class="col-auto">
-							<input type="submit" class="button button-primary resource_hints_form_submit" name="submit" value="<?php esc_attr_e( 'Add hint', 'resource-hints' ); ?>">
-						</div>
-					</section>
-				
-					<div class="resource-hints-table-section">
-
-						<table class="resource-hints-table">
-							<thead class="resource-hints-table-head">
-								<tr>
-									<th scope="col"><?php esc_html_e( 'Status', 'resource-hints' ); ?></th>                         
-									<th scope="col"><?php esc_html_e( 'Hint', 'resource-hints' ); ?></th>
-									<th scope="col"><?php esc_html_e( 'As', 'resource-hints' ); ?></th>
-									<th scope="col"><?php esc_html_e( 'Crossorigin', 'resource-hints' ); ?></th>
-									<th scope="col"><?php esc_html_e( 'URL', 'resource-hints' ); ?></th>
-									<th scope="col"><?php esc_html_e( 'MIME type', 'resource-hints' ); ?></th>
-									<th scope="col"><?php esc_html_e( 'Media', 'resource-hints' ); ?></th>
-									<th scope="col"><?php esc_html_e( 'Load on', 'resource-hints' ); ?></th>
-									<th scope="col"><?php esc_html_e( 'Date', 'resource-hints' ); ?></th>
-									<th scope="col"><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'resource-hints' ); ?></span></th>
-								</tr>
-							</thead>
-							<tbody class="resource-hints-table-body" id="table_data">
-
-								<?php foreach ( Resource_Hints_Repository::all() as $hint ) : ?>
-								<tr>     
-									<td>
-										
-										<label class="resource-hints-switch">
-											<input type="checkbox" class="checkbox" name="checkbox"
-											value="<?php echo esc_attr( $hint['id'] ); ?>"
-											<?php checked( $hint['enabled'] ); ?>>
-											<div class="resource-hints-slider"></div>
-										</label>    
-									</td>                                        
-									<td>
-										<?php echo esc_html( $hint['rel'] ); ?>
-										<?php if ( 'prerender' === $hint['rel'] ) : ?>
-											<span class="resource-hints-deprecated"><?php esc_html_e( '(deprecated)', 'resource-hints' ); ?></span>
-										<?php endif; ?>
-									</td>
-									<td><?php echo esc_html( $hint['as'] ); ?></td>
-									<td><?php echo esc_html( $hint['crossorigin'] ); ?></td>
-									<td><?php echo esc_html( $hint['href'] ); ?></td>
-									<td><?php echo esc_html( $hint['type'] ); ?></td>
-									<td><?php echo esc_html( $hint['media'] ); ?></td>
-									<td><?php echo esc_html( $this->get_load_on_labels()[ $hint['load_on'] ] ); ?></td>
-									<td><?php echo esc_html( $hint['created'] ); ?></td>
-									<td>
-										<button type="button" class="button-link button-link-delete resource-hints-delete" data-id="<?php echo esc_attr( $hint['id'] ); ?>">
-											<?php esc_html_e( 'Delete', 'resource-hints' ); ?>
-										</button>
-									</td>
-								</tr>
-								<?php endforeach; ?>
-							</tbody>
-						</table>
-					</div>
-				</div>
-
-				<input type="hidden" name="action" value="resource_hints_form">
+				<p class="submit">
+					<input type="submit" class="button button-primary resource_hints_form_submit" value="<?php esc_attr_e( 'Add hint', 'resource-hints' ); ?>">
+				</p>
 			</form>
+
+			<h2><?php esc_html_e( 'Hints', 'resource-hints' ); ?></h2>
+
+			<table class="wp-list-table widefat fixed striped resource-hints-table">
+				<thead>
+					<tr>
+						<th scope="col" class="column-href column-primary"><?php esc_html_e( 'URL', 'resource-hints' ); ?></th>
+						<th scope="col" class="column-rel"><?php esc_html_e( 'Type', 'resource-hints' ); ?></th>
+						<th scope="col" class="column-details"><?php esc_html_e( 'Attributes', 'resource-hints' ); ?></th>
+						<th scope="col" class="column-load-on"><?php esc_html_e( 'Load on', 'resource-hints' ); ?></th>
+						<th scope="col" class="column-status"><?php esc_html_e( 'Status', 'resource-hints' ); ?></th>
+						<th scope="col" class="column-created"><?php esc_html_e( 'Added', 'resource-hints' ); ?></th>
+					</tr>
+				</thead>
+				<tbody id="table_data">
+					<?php
+					foreach ( $hints as $hint ) {
+						$this->print_hint_row( $hint );
+					}
+					?>
+					<tr class="no-items"<?php echo $hints ? ' hidden' : ''; ?>>
+						<td colspan="6"><?php esc_html_e( 'No hints yet. Add one with the form above.', 'resource-hints' ); ?></td>
+					</tr>
+				</tbody>
+			</table>
+
+			<template id="resource-hints-row-template">
+				<?php $this->print_hint_row( array() ); ?>
+			</template>
 
 			<?php $this->print_scanner_section(); ?>
 
 			<?php $this->print_speculation_section(); ?>
 		</div>
-
 		<?php
 	}
 }

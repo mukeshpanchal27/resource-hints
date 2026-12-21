@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Mukesh Panchal
-# This file is distributed under the GPL-2.0+.
+# This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
@@ -8,145 +8,412 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-20T06:53:16+00:00\n"
+"POT-Creation-Date: 2026-12-21T05:32:50+00:00\n"
 "Project-Id-Version: Resource Hints 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/resource-hints\n"
 "X-Domain: resource-hints\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: resource-hints.php:16
-#: admin/class-resource-hints-admin.php:107
-#: admin/class-resource-hints-admin.php:108
+#: resource-hints.php:14
+#: admin/class-resource-hints-admin.php:127
+#: admin/class-resource-hints-admin.php:128
+#: admin/class-resource-hints-admin.php:721
 msgid "Resource Hints"
 msgstr ""
 
-#. Plugin URI of the plugin
-#. Author URI of the plugin
-#: resource-hints.php:17
-#: resource-hints.php:23
-msgid "https://mukeshpanchal.com"
-msgstr ""
-
 #. Description of the plugin
-#: resource-hints.php:18
-msgid "Add dns-prefetch, preconnect and prefetch resource hints to your site from an admin screen."
+#: resource-hints.php:15
+msgid "Add dns-prefetch, preconnect, prefetch and preload hints to your site from an admin screen."
 msgstr ""
 
 #. Author of the plugin
-#: resource-hints.php:22
+#: resource-hints.php:19
 msgid "Mukesh Panchal"
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:96
+#. Author URI of the plugin
+#: resource-hints.php:20
+msgid "https://mukeshpanchal.com"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:100
 msgid "Delete this resource hint?"
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:97
-#: admin/class-resource-hints-admin.php:286
+#: admin/class-resource-hints-admin.php:101
+#: admin/class-resource-hints-admin.php:341
 msgid "The resource hint could not be deleted."
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:98
-#: admin/class-resource-hints-admin.php:199
+#: admin/class-resource-hints-admin.php:102
+#: admin/class-resource-hints-admin.php:254
 msgid "The resource hint could not be saved."
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:99
-#: admin/class-resource-hints-admin.php:383
-msgid "Delete"
+#: admin/class-resource-hints-admin.php:103
+#: admin/class-resource-hints-admin.php:685
+msgid "Turn on"
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:156
+#: admin/class-resource-hints-admin.php:104
+#: admin/class-resource-hints-admin.php:685
+msgid "Turn off"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:105
+#: admin/class-resource-hints-admin.php:705
+msgid "Active"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:106
+#: admin/class-resource-hints-admin.php:705
+msgid "Inactive"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:107
+msgid "The resource hint could not be changed."
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:108
+msgid "Scanning the front page…"
+msgstr ""
+
+#. translators: %s: Date and time of the scan.
+#: admin/class-resource-hints-admin.php:110
+#, php-format
+msgid "Results from the scan at %s."
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:111
+msgid "No other origins need a preconnect hint."
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:112
+msgid "The front page could not be scanned."
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:113
+msgid "Add as preconnect"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:184
 msgid "You are not allowed to add resource hints."
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:167
+#: admin/class-resource-hints-admin.php:198
 msgid "Choose a hint type."
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:171
+#: admin/class-resource-hints-admin.php:202
 msgid "Enter a full URL that starts with http:// or https://."
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:178
+#: admin/class-resource-hints-admin.php:208
+msgid "A preload hint needs an \"as\" value: font, image, script, style or fetch."
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:213
 msgid "Choose a valid \"as\" value."
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:185
+#: admin/class-resource-hints-admin.php:220
 msgid "Choose a valid crossorigin value."
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:230
+#: admin/class-resource-hints-admin.php:233
+msgid "Enter a valid MIME type, such as font/woff2, or leave it empty."
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:237
+msgid "Choose where the hint loads."
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:285
 msgid "You are not allowed to change resource hints."
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:240
-#: admin/class-resource-hints-admin.php:279
+#: admin/class-resource-hints-admin.php:295
+#: admin/class-resource-hints-admin.php:334
 msgid "Invalid resource hint."
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:249
+#: admin/class-resource-hints-admin.php:304
 msgid "The resource hint could not be updated."
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:270
+#: admin/class-resource-hints-admin.php:325
 msgid "You are not allowed to delete resource hints."
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:311
-msgid "Hint type"
+#: admin/class-resource-hints-admin.php:362
+msgid "You are not allowed to scan the front page."
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:312
-msgid "Choose a hint type"
+#. translators: %s: Error message.
+#: admin/class-resource-hints-admin.php:373
+#, php-format
+msgid "The front page could not be scanned: %s"
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:321
-msgid "Resource type (as)"
+#: admin/class-resource-hints-admin.php:394
+msgid "Suggested preconnect hints"
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:322
-msgid "as (optional)"
+#: admin/class-resource-hints-admin.php:395
+msgid "Scan the front page to find the other sites it loads scripts, styles, fonts and images from. A preconnect hint for the most important of them can make the page load faster. Origins that already have a preconnect or dns-prefetch hint are not listed."
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:330
-msgid "Cross-origin mode"
+#: admin/class-resource-hints-admin.php:397
+msgid "Scan front page"
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:331
-msgid "crossorigin (optional)"
+#: admin/class-resource-hints-admin.php:398
+msgid "Scan again"
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:341
-#: admin/class-resource-hints-admin.php:358
-msgid "URL"
+#: admin/class-resource-hints-admin.php:405
+msgid "Origin"
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:345
-msgid "Add hint"
+#: admin/class-resource-hints-admin.php:406
+msgid "Loads"
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:354
-msgid "Status"
+#: admin/class-resource-hints-admin.php:407
+msgid "Actions"
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:355
+#: admin/class-resource-hints-admin.php:423
+msgid "All pages"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:424
+msgid "Front page"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:425
+msgid "Single posts"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:426
+msgid "Pages"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:427
+msgid "Archives and the blog page"
+msgstr ""
+
+#. translators: 1: Number of preconnect hints. 2: Recommended maximum.
+#: admin/class-resource-hints-admin.php:456
+#, php-format
+msgid "Some pages get %1$d preconnect hints. Each preconnect opens a connection early, and too many of them slow down the important ones. Keep %2$d or fewer for each page."
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:462
+msgid "Switch less important origins to dns-prefetch, which costs much less, or load them only on the page type that needs them."
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:489
+msgid "Your site has prerender hints. Browsers no longer do a full prerender for these hints, so you can no longer add new ones. They still print until you delete them."
+msgstr ""
+
+#. translators: %s: Link to the Speculative Loading documentation.
+#: admin/class-resource-hints-admin.php:495
+#, php-format
+msgid "To prerender the next page, use %s, which WordPress includes since version 6.8."
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:496
+#: admin/class-resource-hints-admin.php:525
+msgid "Speculative Loading"
+msgstr ""
+
+#. translators: %s: Link to the Reading settings screen.
+#: admin/class-resource-hints-admin.php:534
+#, php-format
+msgid "The Speculative Loading plugin is active. Change its settings on the %s screen."
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:535
+msgid "Reading settings"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:547
+#: admin/class-resource-hints-admin.php:554
+msgid "WordPress default"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:548
+msgid "Prefetch"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:549
+msgid "Prerender"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:550
+msgid "Off"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:555
+msgid "Conservative (when the user clicks or taps a link)"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:556
+msgid "Moderate (also when the user hovers over a link)"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:557
+msgid "Eager (as soon as possible)"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:563
+msgid "Speculative Loading settings saved."
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:568
+msgid "WordPress loads the next page in the background when a visitor is likely to open it. Prefetch downloads the page. Prerender also renders it, which is faster but uses more resources. WordPress always turns speculative loading off for logged-in users and for sites without pretty permalinks."
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:575
+msgid "Mode"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:585
+msgid "Eagerness"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:595
+msgid "Never load these paths"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:599
+msgid "One path per line. Each path must start with a slash. Use * as a wildcard, for example /cart/* or /my-account/*. WordPress already never loads admin, login and file URLs this way."
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:604
+msgid "Save Speculative Loading settings"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:618
+msgid "You are not allowed to change these settings."
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:688
+msgid "Delete"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:691
+msgid "Show more details"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:693
+#: admin/class-resource-hints-admin.php:817
 msgid "Type"
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:356
-msgid "As"
+#: admin/class-resource-hints-admin.php:696
+msgid "(deprecated)"
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:357
-msgid "Crossorigin"
+#: admin/class-resource-hints-admin.php:699
+#: admin/class-resource-hints-admin.php:818
+msgid "Attributes"
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:359
-msgid "Date"
+#: admin/class-resource-hints-admin.php:704
+#: admin/class-resource-hints-admin.php:795
+#: admin/class-resource-hints-admin.php:819
+msgid "Load on"
 msgstr ""
 
-#: admin/class-resource-hints-admin.php:360
-msgid "Actions"
+#: admin/class-resource-hints-admin.php:705
+#: admin/class-resource-hints-admin.php:820
+msgid "Status"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:706
+#: admin/class-resource-hints-admin.php:821
+msgid "Added"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:726
+msgid "Add a hint"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:734
+msgid "Hint type"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:737
+msgid "Choose a hint type"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:743
+msgid "dns-prefetch and preconnect set up a connection to another site early. prefetch downloads a file that the next page will probably need. preload downloads a file that this page needs soon."
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:747
+#: admin/class-resource-hints-admin.php:816
+msgid "URL"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:750
+msgid "For dns-prefetch and preconnect, enter the origin only, such as https://fonts.gstatic.com."
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:754
+msgid "Resource type (as)"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:757
+#: admin/class-resource-hints-admin.php:771
+msgid "None"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:764
+msgid "A preload hint needs this value."
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:768
+msgid "Cross-origin mode"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:775
+msgid "Choose anonymous for fonts and other files that load in CORS mode. Font preloads get it automatically."
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:780
+msgid "MIME type"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:783
+msgid "Optional. Browsers skip the preload when they do not support this type."
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:787
+msgid "Media query"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:790
+msgid "Optional. The browser preloads the file only when the media query matches."
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:807
+msgid "Add hint"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:811
+msgid "Hints"
+msgstr ""
+
+#: admin/class-resource-hints-admin.php:831
+msgid "No hints yet. Add one with the form above."
+msgstr ""
+
+#. translators: %d: HTTP status code.
+#: includes/class-resource-hints-scanner.php:85
+#, php-format
+msgid "The front page returned HTTP status %d."
 msgstr ""
