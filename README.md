@@ -11,7 +11,7 @@ See [`readme.txt`](readme.txt) for the user documentation.
 
 ## Local development
 
-The repository includes a [`wp-env`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/) setup. You need [Docker](https://www.docker.com/), Node.js 22.13 or later (see `.nvmrc`) and Composer.
+The repository includes a [`wp-env`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/) setup. You need [Docker](https://www.docker.com/), Node.js 24.18 or later (see `.nvmrc`) and Composer.
 
 ```sh
 nvm use          # optional: switch to the Node.js version in .nvmrc
