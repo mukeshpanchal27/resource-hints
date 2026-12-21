@@ -79,3 +79,7 @@ GitHub Actions runs the tests on every pull request.
 ## Plugin Check
 
 GitHub Actions builds the plugin zip with `wp dist-archive` and runs [Plugin Check](https://wordpress.org/plugins/plugin-check/) on it, on every pull request. `.distignore` lists the development files that the zip leaves out. When you add a development file or folder, add it to `.distignore` too.
+
+## Spelling
+
+GitHub Actions runs [typos](https://github.com/crate-ci/typos) on every pull request. To run it locally, install `typos` (for example `brew install typos-cli`), then run `typos` in the repository folder. If it flags a word that is correct, add the word to a `_typos.toml` file, as the [typos documentation](https://github.com/crate-ci/typos/blob/master/docs/reference.md) describes.

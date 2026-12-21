@@ -68,7 +68,7 @@
   }
   
   
-/* selction option dropdown start*/
+/* selection option dropdown start */
        
   .resource_hints_selected {
     /* Reset Select */
@@ -149,7 +149,7 @@
   .resource-hints-table td {
     position: relative;
   }
-  .resource-hints-table td:hover::brfore{
+  .resource-hints-table td:hover::before {
     content: "";
     position: absolute;
     left: 0;
