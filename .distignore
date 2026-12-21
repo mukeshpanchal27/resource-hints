@@ -1,5 +1,6 @@
 # Files and folders that wp dist-archive leaves out of the plugin zip.
 # Keep this list in step with the development files in the repository.
+/.claude
 /.git
 /.github
 /.wordpress-org
