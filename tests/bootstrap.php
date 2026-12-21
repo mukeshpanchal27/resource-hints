@@ -22,7 +22,22 @@ require_once "{$resource_hints_tests_dir}/includes/functions.php";
 tests_add_filter(
 	'muplugins_loaded',
 	function () {
+		// Load the plugin as in an admin request, so it also loads its admin code and hooks.
+		// is_admin() asks the current screen when one is set.
+		$GLOBALS['current_screen'] = new class() { // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Removed again below.
+			/**
+			 * Reports an admin screen.
+			 *
+			 * @return bool Always true.
+			 */
+			public function in_admin() {
+				return true;
+			}
+		};
+
 		require dirname( __DIR__ ) . '/resource-hints.php';
+
+		unset( $GLOBALS['current_screen'] );
 	}
 );
 

@@ -79,8 +79,12 @@ class Resource_Hints {
 		$this->plugin_name = 'resource-hints';
 
 		$this->load_dependencies();
-		$this->define_admin_hooks();
 		$this->define_public_hooks();
+
+		// AJAX and admin-post requests also count as admin requests.
+		if ( is_admin() ) {
+			$this->define_admin_hooks();
+		}
 	}
 
 	/**
@@ -89,7 +93,7 @@ class Resource_Hints {
 	 * Include the following files that make up the plugin:
 	 *
 	 * - Resource_Hints_Loader. Orchestrates the hooks of the plugin.
-	 * - Resource_Hints_Admin. Defines all hooks for the admin area.
+	 * - Resource_Hints_Admin. Defines all hooks for the admin area. Loaded only in the admin.
 	 * - Resource_Hints_Public. Defines all hooks for the public side of the site.
 	 *
 	 * Create an instance of the loader which will be used to register the hooks
@@ -110,12 +114,11 @@ class Resource_Hints {
 
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-resource-hints-speculation.php';
 
-		require_once plugin_dir_path( __DIR__ ) . 'includes/class-resource-hints-scanner.php';
-
-		/**
-		 * The class responsible for defining all actions that occur in the admin area.
-		 */
-		require_once plugin_dir_path( __DIR__ ) . 'admin/class-resource-hints-admin.php';
+		// The front end needs neither the admin screen nor the scanner.
+		if ( is_admin() ) {
+			require_once plugin_dir_path( __DIR__ ) . 'includes/class-resource-hints-scanner.php';
+			require_once plugin_dir_path( __DIR__ ) . 'admin/class-resource-hints-admin.php';
+		}
 
 		/**
 		 * The class responsible for defining all actions that occur in the public-facing
