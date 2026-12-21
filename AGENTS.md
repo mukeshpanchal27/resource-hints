@@ -48,7 +48,7 @@ Before you finish a change, run `composer lint`, `npm run lint:js` and `npm run 
 
 - **Compatibility:** support WordPress 7.0 and PHP 7.4 or later. Do not use newer functions or syntax without a fallback. PHPCS checks PHP 7.4 compatibility and the WordPress 7.0 minimum.
 - **Coding standards:** follow the WordPress Coding Standards in `phpcs.xml.dist`. Prefix global names with `resource_hints` or `Resource_Hints`.
-- **Translations:** use the `resource-hints` text domain. Do not call `load_plugin_textdomain()`, because WordPress loads plugin translations itself.
+- **Translations:** use the `resource-hints` text domain. Do not call `load_plugin_textdomain()`, because WordPress loads plugin translations itself. Do not add a POT file or other translation files, because translate.wordpress.org builds them from the code.
 - **Storage:** store hints in the `resource_hints` option through `Resource_Hints_Repository`. Do not add database tables.
 - **Data changes:** the plugin has no data upgrade code yet. After the first WordPress.org release, if you change how stored data looks, add an upgrade step for sites that have the old format, and a test for it.
 - **Security:** every AJAX and admin-post handler checks a nonce and `current_user_can( 'manage_options' )`. Check values against the allowed lists in `Resource_Hints_Admin`, sanitize input, and escape output.
@@ -56,7 +56,7 @@ Before you finish a change, run `composer lint`, `npm run lint:js` and `npm run 
 - **Assets:** load admin CSS and JavaScript only on the plugin's own screen.
 - **Tests:** add or update PHPUnit tests for each behaviour change. Tests use the WordPress test library and PHPUnit 9, with the Yoast polyfills. Do not move to PHPUnit 10.
 - **Release files:** when you add a development-only file or folder, add it to `.distignore`. Plugin Check runs on the zip built from that list.
-- **User-facing changes:** update `readme.txt` when users would notice the change. Regenerate `languages/resource-hints.pot` when translatable strings change. `README.md` shows the command.
+- **User-facing changes:** update `readme.txt` when users would notice the change.
 
 ## Do not
 

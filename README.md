@@ -53,11 +53,7 @@ Log in at http://localhost:8888/wp-admin with the user `admin` and the password 
 
 ## Translations
 
-After you change a translatable string, regenerate the POT file:
-
-```sh
-npm run cli -- i18n make-pot wp-content/plugins/resource-hints wp-content/plugins/resource-hints/languages/resource-hints.pot --domain=resource-hints --exclude=node_modules,vendor,tests
-```
+The plugin uses the `resource-hints` text domain. The plugin ships no translation files. translate.wordpress.org reads the strings from the code and builds the language packs.
 
 ## Coding standards
 
