@@ -510,57 +510,6 @@ class Resource_Hints_Admin {
 	}
 
 	/**
-	 * Prints a notice when the site still has prerender hints.
-	 *
-	 * Browsers no longer do a full prerender for link rel="prerender", so the form no longer
-	 * offers it. Existing prerender hints still print until the admin deletes them.
-	 *
-	 * @since 1.0.0
-	 */
-	private function print_prerender_notice() {
-		$prerender_hints = array_filter(
-			Resource_Hints_Repository::all(),
-			function ( $hint ) {
-				return 'prerender' === $hint['rel'];
-			}
-		);
-
-		if ( ! $prerender_hints ) {
-			return;
-		}
-		?>
-		<div class="notice notice-warning inline resource-hints-prerender-notice">
-			<p>
-				<?php esc_html_e( 'Your site has prerender hints. Browsers no longer do a full prerender for these hints, so you can no longer add new ones. They still print until you delete them.', 'resource-hints' ); ?>
-			</p>
-			<p>
-				<?php
-				printf(
-					/* translators: %s: Link to the Speculative Loading documentation. */
-					esc_html__( 'To prerender the next page, use %s, which WordPress includes since version 6.8.', 'resource-hints' ),
-					'<a href="' . esc_url( $this->get_speculation_link() ) . '">' . esc_html__( 'Speculative Loading', 'resource-hints' ) . '</a>'
-				);
-				?>
-			</p>
-		</div>
-		<?php
-	}
-
-	/**
-	 * Returns where to send admins who want to configure Speculative Loading.
-	 *
-	 * @since 1.0.0
-	 * @return string The settings section on this screen when it is shown, or else the core dev note.
-	 */
-	private function get_speculation_link() {
-		if ( ! Resource_Hints_Speculation::is_standalone_plugin_active() ) {
-			return '#resource-hints-speculative-loading';
-		}
-
-		return 'https://make.wordpress.org/core/2025/03/06/speculative-loading-in-6-8/';
-	}
-
-	/**
 	 * Prints the Speculative Loading settings section.
 	 *
 	 * @since 1.0.0
@@ -737,9 +686,6 @@ class Resource_Hints_Admin {
 			</td>
 			<td class="column-rel" data-colname="<?php esc_attr_e( 'Type', 'resource-hints' ); ?>">
 				<span data-field="rel"><?php echo esc_html( $hint['rel'] ); ?></span>
-				<?php if ( 'prerender' === $hint['rel'] ) : ?>
-					<span class="resource-hints-deprecated"><?php esc_html_e( '(deprecated)', 'resource-hints' ); ?></span>
-				<?php endif; ?>
 			</td>
 			<td class="column-details" data-colname="<?php esc_attr_e( 'Attributes', 'resource-hints' ); ?>" data-field="details">
 				<?php foreach ( $this->get_hint_details( $hint ) as $detail ) : ?>
@@ -765,7 +711,6 @@ class Resource_Hints_Admin {
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Resource Hints', 'resource-hints' ); ?></h1>
 
-			<?php $this->print_prerender_notice(); ?>
 			<?php $this->print_preconnect_warning(); ?>
 
 			<h2><?php esc_html_e( 'Add a hint', 'resource-hints' ); ?></h2>
