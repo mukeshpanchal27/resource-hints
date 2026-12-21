@@ -40,10 +40,9 @@ Log in at http://localhost:8888/wp-admin with the user `admin` and the password 
 
 | Path | Purpose |
 |---|---|
-| `resource-hints.php` | Plugin header, activation hooks and bootstrap |
+| `resource-hints.php` | Plugin header, constants and bootstrap |
 | `includes/class-resource-hints.php` | Registers all hooks |
 | `includes/class-resource-hints-repository.php` | Reads and writes hints in the `resource_hints` option |
-| `includes/class-resource-hints-activator.php` | Data upgrades between versions |
 | `includes/class-resource-hints-speculation.php` | Speculative Loading settings |
 | `includes/class-resource-hints-scanner.php` | Front-page scan and preconnect suggestions |
 | `admin/` | Admin screen and its AJAX actions |

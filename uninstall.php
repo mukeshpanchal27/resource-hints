@@ -35,15 +35,9 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
  * @since 1.0.0
  */
 function resource_hints_uninstall_site() {
-	global $wpdb;
-
 	delete_option( 'resource_hints' );
-	delete_option( 'resource_hints_db_version' );
 	delete_option( 'resource_hints_speculative_loading' );
 	delete_transient( 'resource_hints_scan' );
-
-	// The GitHub version of the plugin stored hints in a custom table.
-	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'resource_hints_table' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Removes the table that the GitHub version used.
 }
 
 if ( is_multisite() ) {

@@ -3,9 +3,7 @@
  * The plugin bootstrap file
  *
  * This file is read by WordPress to generate the plugin information in the plugin
- * admin area. This file also includes all of the dependencies used by the plugin,
- * registers the activation and deactivation functions, and defines a function
- * that starts the plugin.
+ * admin area. This file also loads the plugin and defines a function that starts it.
  *
  * @since             1.0.0
  * @package           Resource_Hints
@@ -33,29 +31,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The plugin version. It follows Semantic Versioning, https://semver.org.
  */
 define( 'RESOURCE_HINTS_VERSION', '1.0.0' );
-
-/**
- * The code that runs during plugin activation.
- * This action is documented in includes/class-resource-hints-activator.php
- */
-function resource_hints_activate() {
-	require_once plugin_dir_path( __FILE__ ) . 'includes/class-resource-hints-activator.php';
-	Resource_Hints_Activator::activate();
-	require_once plugin_dir_path( __FILE__ ) . 'includes/class-resource-hints-repository.php';
-	Resource_Hints_Activator::maybe_upgrade();
-}
-
-/**
- * The code that runs during plugin deactivation.
- * This action is documented in includes/class-resource-hints-deactivator.php
- */
-function resource_hints_deactivate() {
-	require_once plugin_dir_path( __FILE__ ) . 'includes/class-resource-hints-deactivator.php';
-	Resource_Hints_Deactivator::deactivate();
-}
-
-register_activation_hook( __FILE__, 'resource_hints_activate' );
-register_deactivation_hook( __FILE__, 'resource_hints_deactivate' );
 
 /**
  * The core plugin class that is used to define internationalization,

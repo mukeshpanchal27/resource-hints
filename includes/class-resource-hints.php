@@ -79,7 +79,6 @@ class Resource_Hints {
 		$this->plugin_name = 'resource-hints';
 
 		$this->load_dependencies();
-		$this->define_upgrade_hooks();
 		$this->define_admin_hooks();
 		$this->define_public_hooks();
 	}
@@ -107,12 +106,6 @@ class Resource_Hints {
 		 */
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-resource-hints-loader.php';
 
-		/**
-		 * The class responsible for defining internationalization functionality
-		 * of the plugin.
-		 */
-		require_once plugin_dir_path( __DIR__ ) . 'includes/class-resource-hints-activator.php';
-
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-resource-hints-repository.php';
 
 		require_once plugin_dir_path( __DIR__ ) . 'includes/class-resource-hints-speculation.php';
@@ -131,19 +124,6 @@ class Resource_Hints {
 		require_once plugin_dir_path( __DIR__ ) . 'public/class-resource-hints-public.php';
 
 		$this->loader = new Resource_Hints_Loader();
-	}
-
-	/**
-	 * Registers the hook that upgrades stored data after a plugin update.
-	 *
-	 * WordPress loads the plugin's translations on its own, since version 4.6, so the plugin
-	 * does not call load_plugin_textdomain().
-	 *
-	 * @since    1.0.0
-	 * @access   private
-	 */
-	private function define_upgrade_hooks() {
-		$this->loader->add_action( 'plugins_loaded', 'Resource_Hints_Activator', 'maybe_upgrade' );
 	}
 
 	/**

@@ -34,10 +34,9 @@ Before you finish a change, run `composer lint`, `npm run lint:js` and `npm run 
 
 | Path | Purpose |
 |---|---|
-| `resource-hints.php` | Plugin header, constants, activation and deactivation hooks |
+| `resource-hints.php` | Plugin header, constants and bootstrap |
 | `includes/class-resource-hints.php` | Loads the classes and registers every hook through the loader |
 | `includes/class-resource-hints-repository.php` | Reads and writes hints in the `resource_hints` option |
-| `includes/class-resource-hints-activator.php` | Versioned data upgrades in `maybe_upgrade()` |
 | `includes/class-resource-hints-speculation.php` | Speculative Loading settings in the `resource_hints_speculative_loading` option |
 | `includes/class-resource-hints-scanner.php` | Front-page scan, cached in the `resource_hints_scan` transient |
 | `admin/` | Admin screen, its AJAX actions, JavaScript and CSS |
@@ -51,7 +50,7 @@ Before you finish a change, run `composer lint`, `npm run lint:js` and `npm run 
 - **Coding standards:** follow the WordPress Coding Standards in `phpcs.xml.dist`. Prefix global names with `resource_hints` or `Resource_Hints`.
 - **Translations:** use the `resource-hints` text domain. Do not call `load_plugin_textdomain()`, because WordPress loads plugin translations itself.
 - **Storage:** store hints in the `resource_hints` option through `Resource_Hints_Repository`. Do not add database tables.
-- **Data changes:** if you change how stored data looks, raise `Resource_Hints_Activator::DB_VERSION` and add an upgrade step to `maybe_upgrade()`. Add a test for the upgrade step.
+- **Data changes:** the plugin has no data upgrade code yet. After the first WordPress.org release, if you change how stored data looks, add an upgrade step for sites that have the old format, and a test for it.
 - **Security:** every AJAX and admin-post handler checks a nonce and `current_user_can( 'manage_options' )`. Check values against the allowed lists in `Resource_Hints_Admin`, sanitize input, and escape output.
 - **Direct access:** start every PHP file, except `uninstall.php` and the `index.php` placeholders, with `if ( ! defined( 'ABSPATH' ) ) { exit; }` after the file comment.
 - **Assets:** load admin CSS and JavaScript only on the plugin's own screen.
