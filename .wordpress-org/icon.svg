@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+	<title>Resource Hints</title>
+	<rect width="256" height="256" fill="#3858e9"/>
+	<!-- Drawn level, then turned so the link moves up and to the right. -->
+	<g fill="none" stroke="#fff" stroke-linecap="round" transform="rotate(-45 128 128) translate(4 0)">
+		<!-- Motion lines behind the link. -->
+		<g stroke-width="11" opacity="0.6">
+			<line x1="30" y1="110" x2="58" y2="110"/>
+			<line x1="14" y1="128" x2="58" y2="128"/>
+			<line x1="30" y1="146" x2="58" y2="146"/>
+		</g>
+		<!-- Two chain links. -->
+		<g stroke-width="19">
+			<rect x="76" y="100" width="96" height="56" rx="28"/>
+			<rect x="140" y="100" width="96" height="56" rx="28"/>
+		</g>
+	</g>
+</svg>
