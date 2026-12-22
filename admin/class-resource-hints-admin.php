@@ -101,7 +101,7 @@ class Resource_Hints_Admin {
 		wp_enqueue_script(
 			$this->plugin_name,
 			plugin_dir_url( __FILE__ ) . 'js/resource-hints-admin.js',
-			array(),
+			array( 'wp-a11y' ),
 			$this->version,
 			array(
 				'in_footer' => true,
@@ -122,6 +122,10 @@ class Resource_Hints_Admin {
 					'active'        => __( 'Active', 'resource-hints' ),
 					'inactive'      => __( 'Inactive', 'resource-hints' ),
 					'toggleFailed'  => __( 'The resource hint could not be changed.', 'resource-hints' ),
+					'added'         => __( 'Resource hint added.', 'resource-hints' ),
+					'turnedOn'      => __( 'Resource hint turned on.', 'resource-hints' ),
+					'turnedOff'     => __( 'Resource hint turned off.', 'resource-hints' ),
+					'deleted'       => __( 'Resource hint deleted.', 'resource-hints' ),
 					'scanning'      => __( 'Scanning the front page…', 'resource-hints' ),
 					/* translators: %s: Date and time of the scan. */
 					'scannedAt'     => __( 'Results from the scan at %s.', 'resource-hints' ),
@@ -822,7 +826,7 @@ class Resource_Hints_Admin {
 				</p>
 			</form>
 
-			<h2><?php esc_html_e( 'Hints', 'resource-hints' ); ?></h2>
+			<h2 id="resource-hints-list-heading" tabindex="-1"><?php esc_html_e( 'Hints', 'resource-hints' ); ?></h2>
 
 			<table class="wp-list-table widefat fixed striped resource-hints-table">
 				<thead>
