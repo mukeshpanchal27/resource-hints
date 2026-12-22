@@ -24,6 +24,7 @@ composer lint                # PHPCS
 composer format              # PHPCBF
 npm run lint:js              # ESLint
 npm run format:js            # ESLint with --fix
+npm run build                # minified admin JavaScript and CSS
 typos                        # spelling, if typos is installed
 npm run cli -- <command>     # WP-CLI on the local site
 ```
@@ -39,7 +40,7 @@ Before you finish a change, run `composer lint`, `npm run lint:js` and `npm run 
 | `includes/class-resource-hints-repository.php` | Reads and writes hints in the `resource_hints` option |
 | `includes/class-resource-hints-speculation.php` | Speculative Loading settings in the `resource_hints_speculative_loading` option |
 | `includes/class-resource-hints-scanner.php` | Front-page scan, cached in the `resource_hints_scan` transient |
-| `admin/` | Admin screen, its AJAX actions, JavaScript and CSS |
+| `admin/` | Admin screen, its AJAX actions, JavaScript and CSS, with `.min` copies |
 | `public/class-resource-hints-public.php` | The `wp_resource_hints` and `wp_preload_resources` callbacks |
 | `uninstall.php` | Deletes all plugin data, on every site of a multisite network |
 | `tests/` | PHPUnit tests |
@@ -53,7 +54,7 @@ Before you finish a change, run `composer lint`, `npm run lint:js` and `npm run 
 - **Data changes:** the plugin has no data upgrade code yet. After the first WordPress.org release, if you change how stored data looks, add an upgrade step for sites that have the old format, and a test for it.
 - **Security:** every AJAX and admin-post handler checks a nonce and `current_user_can( 'manage_options' )`. Check values against the allowed lists in `Resource_Hints_Admin`, sanitize input, and escape output.
 - **Direct access:** start every PHP file, except `uninstall.php` and the `index.php` placeholders, with `if ( ! defined( 'ABSPATH' ) ) { exit; }` after the file comment.
-- **Assets:** load admin CSS and JavaScript only on the plugin's own screen.
+- **Assets:** load admin CSS and JavaScript only on the plugin's own screen. Edit only the source files, never the `.min` files. After a change, run `npm run build` and commit the `.min` files too. CI fails when they do not match the source. Keep the source files in the zip, because WordPress.org asks for readable source next to minified code.
 - **Tests:** add or update PHPUnit tests for each behaviour change. Tests use the WordPress test library and PHPUnit 9, with the Yoast polyfills. Do not move to PHPUnit 10.
 - **Release files:** when you add a development-only file or folder, add it to `.distignore`. Plugin Check runs on the zip built from that list.
 - **User-facing changes:** update `readme.txt` when users would notice the change.
