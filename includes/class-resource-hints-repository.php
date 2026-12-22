@@ -87,7 +87,9 @@ class Resource_Hints_Repository {
 	/**
 	 * Returns the most active preconnect hints that any one page gets.
 	 *
-	 * A page gets the hints for all pages plus the hints for its own page type.
+	 * A page gets the hints for all pages plus the hints for its own page type. The front
+	 * page has two page types: it is also a page when it shows a static page, and the blog
+	 * page when it shows the latest posts.
 	 *
 	 * @since 1.0.0
 	 * @return int The number of preconnect hints.
@@ -101,13 +103,15 @@ class Resource_Hints_Repository {
 			}
 		}
 
-		$max = $counts['all'];
+		// Matches applies_to_current_page(): is_page() or is_home() is also true on the front page.
+		$front_page_also = 'page' === get_option( 'show_on_front' ) && get_option( 'page_on_front' ) ? 'page' : 'archive';
 
-		foreach ( $counts as $load_on => $count ) {
-			$max = max( $max, $counts['all'] + ( 'all' === $load_on ? 0 : $count ) );
-		}
-
-		return $max;
+		return $counts['all'] + max(
+			$counts['single'],
+			$counts['page'],
+			$counts['archive'],
+			$counts['front_page'] + $counts[ $front_page_also ]
+		);
 	}
 
 	/**

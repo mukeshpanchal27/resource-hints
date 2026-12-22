@@ -136,4 +136,60 @@ class Test_Resource_Hints_Repository extends WP_UnitTestCase {
 	public function test_max_preconnects_is_zero_without_hints() {
 		$this->assertSame( 0, Resource_Hints_Repository::max_preconnects_per_page() );
 	}
+
+	public function test_max_preconnects_adds_archive_hints_when_the_front_page_shows_posts() {
+		update_option( 'show_on_front', 'posts' );
+		$this->add_preconnects( 'all', 1 );
+		$this->add_preconnects( 'front_page', 3 );
+		$this->add_preconnects( 'archive', 2 );
+		$this->add_preconnects( 'page', 4 );
+
+		// The front page gets 1 + 3 + 2 hints, and a page gets 1 + 4.
+		$this->assertSame( 6, Resource_Hints_Repository::max_preconnects_per_page() );
+	}
+
+	public function test_max_preconnects_adds_page_hints_when_the_front_page_is_a_page() {
+		update_option( 'show_on_front', 'page' );
+		update_option( 'page_on_front', self::factory()->post->create( array( 'post_type' => 'page' ) ) );
+		$this->add_preconnects( 'front_page', 3 );
+		$this->add_preconnects( 'page', 2 );
+		$this->add_preconnects( 'archive', 4 );
+
+		// The front page gets 3 + 2 hints, and an archive gets 4.
+		$this->assertSame( 5, Resource_Hints_Repository::max_preconnects_per_page() );
+	}
+
+	/**
+	 * The count matches the hints that the front page really prints.
+	 *
+	 * @dataProvider data_front_page_settings
+	 *
+	 * @param string $show_on_front The show_on_front option.
+	 */
+	public function test_max_preconnects_matches_the_front_page_output( $show_on_front ) {
+		update_option( 'show_on_front', $show_on_front );
+		update_option( 'page_on_front', 'page' === $show_on_front ? self::factory()->post->create( array( 'post_type' => 'page' ) ) : 0 );
+		$this->add_preconnects( 'front_page', 2 );
+		$this->add_preconnects( 'page', 2 );
+		$this->add_preconnects( 'archive', 1 );
+
+		$this->go_to( home_url( '/' ) );
+
+		$this->assertCount(
+			Resource_Hints_Repository::max_preconnects_per_page(),
+			apply_filters( 'wp_resource_hints', array(), 'preconnect' )
+		);
+	}
+
+	/**
+	 * Returns the two settings of the front page.
+	 *
+	 * @return array[] Test cases.
+	 */
+	public function data_front_page_settings() {
+		return array(
+			'latest posts' => array( 'posts' ),
+			'static page'  => array( 'page' ),
+		);
+	}
 }
