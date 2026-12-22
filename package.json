@@ -12,6 +12,9 @@
 		"start": "wp-env start",
 		"stop": "wp-env stop",
 		"cli": "wp-env run cli wp",
+		"build": "npm run build:js && npm run build:css",
+		"build:js": "terser admin/js/resource-hints-admin.js --compress --mangle --output admin/js/resource-hints-admin.min.js",
+		"build:css": "cleancss --output admin/css/resource-hints-admin.min.css admin/css/resource-hints-admin.css",
 		"test:php": "wp-env run cli --env-cwd=wp-content/plugins/resource-hints vendor/bin/phpunit",
 		"lint:js": "eslint .",
 		"format:js": "eslint --fix ."
@@ -19,7 +22,9 @@
 	"devDependencies": {
 		"@wordpress/env": "12.4.1",
 		"@wordpress/eslint-plugin": "30.0.1",
+		"clean-css-cli": "5.6.3",
 		"eslint": "10.17.0",
-		"prettier": "npm:wp-prettier@3.9.6"
+		"prettier": "npm:wp-prettier@3.9.6",
+		"terser": "5.51.4"
 	}
 }

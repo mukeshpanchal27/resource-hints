@@ -5,7 +5,8 @@ const wpPlugin = require( '@wordpress/eslint-plugin' );
 
 module.exports = [
 	{
-		ignores: [ 'node_modules/**', 'vendor/**' ],
+		// Minified files are built from the source files by npm run build.
+		ignores: [ 'node_modules/**', 'vendor/**', '**/*.min.js' ],
 	},
 	...wpPlugin.configs.recommended,
 	{

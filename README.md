@@ -45,7 +45,7 @@ Log in at http://localhost:8888/wp-admin with the user `admin` and the password 
 | `includes/class-resource-hints-repository.php` | Reads and writes hints in the `resource_hints` option |
 | `includes/class-resource-hints-speculation.php` | Speculative Loading settings |
 | `includes/class-resource-hints-scanner.php` | Front-page scan and preconnect suggestions |
-| `admin/` | Admin screen and its AJAX actions |
+| `admin/` | Admin screen and its AJAX actions. Each JavaScript and CSS file has a `.min` copy that `npm run build` makes. |
 | `public/class-resource-hints-public.php` | Adds hints to the `wp_resource_hints` and `wp_preload_resources` filters |
 | `uninstall.php` | Deletes plugin data |
 | `tests/` | PHPUnit tests |
@@ -74,6 +74,18 @@ npm run format:js   # fix the problems that can be fixed automatically
 ```
 
 GitHub Actions runs `composer lint` and `npm run lint:js` on every pull request.
+
+## Minified assets
+
+The admin screen loads `admin/js/resource-hints-admin.min.js` and `admin/css/resource-hints-admin.min.css`. With `SCRIPT_DEBUG` on, it loads the readable source files instead. The local `wp-env` site has `SCRIPT_DEBUG` on.
+
+Edit only the source files. Then rebuild the `.min` files and commit them with your change:
+
+```sh
+npm run build
+```
+
+The plugin zip contains both the source files and the `.min` files. A GitHub Actions check fails when a `.min` file does not match its source.
 
 ## Tests
 
