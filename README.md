@@ -87,6 +87,19 @@ npm run build
 
 The plugin zip contains both the source files and the `.min` files. A GitHub Actions check fails when a `.min` file does not match its source.
 
+## Plugin zip
+
+Build the zip for WordPress.org with one command. The site must be running, because the command uses WP-CLI inside `wp-env`:
+
+```sh
+npm start
+npm run zip
+```
+
+The command runs `npm run build` first, then writes `build/resource-hints.zip`. Each run replaces the old zip. `.distignore` lists the development files that stay out of the zip. Git ignores the `build/` folder.
+
+The Plugin Check workflow builds the zip the same way, and checks the files inside it.
+
 ## Tests
 
 The PHPUnit tests run inside the `wp-env` site, which includes the WordPress test library. They use separate `wptests_` database tables, so they do not change the site's content.
