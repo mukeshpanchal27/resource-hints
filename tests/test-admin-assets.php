@@ -67,6 +67,32 @@ class Test_Resource_Hints_Admin_Assets extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The screen loads the minified files, or the source files when SCRIPT_DEBUG is on.
+	 */
+	public function test_assets_use_the_suffix_for_script_debug() {
+		$hook = get_plugin_page_hookname( Resource_Hints_Admin::PAGE_SLUG, 'options-general.php' );
+		$this->admin->enqueue_scripts( $hook );
+		$this->admin->enqueue_styles( $hook );
+
+		$suffix = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min';
+
+		$this->assertSame( $suffix, Resource_Hints_Admin::get_asset_suffix() );
+		$this->assertStringEndsWith( '/admin/js/resource-hints-admin' . $suffix . '.js', wp_scripts()->registered['resource-hints']->src );
+		$this->assertStringEndsWith( '/admin/css/resource-hints-admin' . $suffix . '.css', wp_styles()->registered['resource-hints']->src );
+	}
+
+	/**
+	 * Each source file has a minified copy, and the readable source ships next to it.
+	 */
+	public function test_minified_and_source_files_exist() {
+		$admin = dirname( __DIR__ ) . '/admin/';
+
+		foreach ( array( 'js/resource-hints-admin.js', 'js/resource-hints-admin.min.js', 'css/resource-hints-admin.css', 'css/resource-hints-admin.min.css' ) as $file ) {
+			$this->assertFileExists( $admin . $file );
+		}
+	}
+
+	/**
 	 * Other admin screens get neither the script nor the stylesheet.
 	 */
 	public function test_other_screens_get_no_assets() {

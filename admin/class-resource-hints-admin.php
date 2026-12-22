@@ -74,6 +74,18 @@ class Resource_Hints_Admin {
 	private $page_hook = '';
 
 	/**
+	 * Returns the suffix of the admin asset files to load.
+	 *
+	 * The minified files load by default. With SCRIPT_DEBUG on, the readable source files load.
+	 *
+	 * @since 1.0.0
+	 * @return string '.min', or an empty string when SCRIPT_DEBUG is on.
+	 */
+	public static function get_asset_suffix() {
+		return defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min';
+	}
+
+	/**
 	 * Registers the stylesheet for the plugin screen.
 	 *
 	 * @since    1.0.0
@@ -84,7 +96,7 @@ class Resource_Hints_Admin {
 			return;
 		}
 
-		wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/resource-hints-admin.css', array(), $this->version, 'all' );
+		wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/resource-hints-admin' . self::get_asset_suffix() . '.css', array(), $this->version, 'all' );
 	}
 
 	/**
@@ -100,7 +112,7 @@ class Resource_Hints_Admin {
 
 		wp_enqueue_script(
 			$this->plugin_name,
-			plugin_dir_url( __FILE__ ) . 'js/resource-hints-admin.js',
+			plugin_dir_url( __FILE__ ) . 'js/resource-hints-admin' . self::get_asset_suffix() . '.js',
 			array( 'wp-a11y' ),
 			$this->version,
 			array(
