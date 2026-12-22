@@ -100,6 +100,23 @@ The command runs `npm run build` first, then writes `build/resource-hints.zip`. 
 
 The Plugin Check workflow builds the zip the same way, and checks the files inside it.
 
+## Release to WordPress.org
+
+The "Deploy to WordPress.org" workflow copies the plugin to the WordPress.org SVN repository. It uses `.distignore` for the plugin files and `.wordpress-org/` for the icon, banners and screenshots.
+
+One-time setup, after WordPress.org approves the plugin:
+
+1. Create an SVN password in your WordPress.org profile, under **Account & Security**.
+2. Add the repository secrets `SVN_USERNAME` and `SVN_PASSWORD` in **Settings > Secrets and variables > Actions**.
+
+For each release:
+
+1. In a pull request, set the new version in three places: the `Version:` header and `RESOURCE_HINTS_VERSION` in `resource-hints.php`, and `Stable tag:` in `readme.txt`. Add a changelog entry, and update `Tested up to:` if needed. Merge the pull request.
+2. Open **Actions > Deploy to WordPress.org > Run workflow** on `trunk`. Enter the version, for example `1.0.0`.
+3. To check the run first, tick **Debug mode**. The workflow then builds the SVN commit without sending it.
+
+The workflow stops when the version you enter does not match all three places. It also does nothing when SVN already has that version, so it cannot update only the readme or the assets. Release a new version for those changes.
+
 ## Tests
 
 The PHPUnit tests run inside the `wp-env` site, which includes the WordPress test library. They use separate `wptests_` database tables, so they do not change the site's content.

@@ -1,0 +1,52 @@
+name: Deploy to WordPress.org
+
+# Run by hand from the Actions tab, after the release pull request is merged.
+# It copies the plugin to the WordPress.org SVN trunk, tags the version, and
+# updates the assets from .wordpress-org/. .distignore decides which files go.
+on:
+  workflow_dispatch:
+    inputs:
+      plugin:
+        type: string
+        description: 'The version of the plugin to deploy, for example 1.0.0'
+        required: true
+      dry-run:
+        type: boolean
+        description: 'Debug mode (run without publishing).'
+        default: false
+
+# The repository is private, so the checkout needs read access.
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy Plugin
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Stop before SVN when the version typed in does not match the code.
+      - name: Check the version numbers
+        env:
+          VERSION: ${{ inputs.plugin }}
+        run: |
+          header=$(sed -n 's/^ \* Version: *//p' resource-hints.php)
+          constant=$(sed -n "s/^define( 'RESOURCE_HINTS_VERSION', '\(.*\)' );/\1/p" resource-hints.php)
+          stable=$(sed -n 's/^Stable tag: *//p' readme.txt)
+          echo "Input: $VERSION, Version header: $header, RESOURCE_HINTS_VERSION: $constant, Stable tag: $stable"
+          if [ "$VERSION" != "$header" ] || [ "$VERSION" != "$constant" ] || [ "$VERSION" != "$stable" ]; then
+            echo "::error::The version $VERSION does not match resource-hints.php and readme.txt."
+            exit 1
+          fi
+
+      - name: WordPress Plugin Deploy
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        with:
+          dry-run: ${{ inputs.dry-run }}
+        env:
+          VERSION: ${{ inputs.plugin }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SLUG: resource-hints
+          ASSETS_DIR: ./.wordpress-org

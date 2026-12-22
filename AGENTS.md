@@ -64,7 +64,7 @@ Before you finish a change, run `composer lint`, `npm run lint:js` and `npm run 
 
 - **Uninstall:** do not run `wp plugin uninstall resource-hints` on the wp-env site without `--skip-delete`. The plugin folder on that site is this repository, so a plain uninstall deletes your working copy.
 - **Branch:** do not commit to `trunk` directly. Work on a branch, and open a pull request against `trunk`.
-- **Versions:** do not change the version numbers in `resource-hints.php` and `readme.txt` unless the task is a release.
+- **Versions:** do not change the version numbers in `resource-hints.php` and `readme.txt` unless the task is a release. A release sets the same version in the `Version:` header, `RESOURCE_HINTS_VERSION` and `Stable tag:`. The README describes the release steps. Never run the Deploy to WordPress.org workflow yourself.
 - **Secrets:** do not commit secrets, `vendor/`, `node_modules/` or `.phpunit.result.cache`.
 
 ## Pull requests
