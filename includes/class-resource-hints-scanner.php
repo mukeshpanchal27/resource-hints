@@ -253,13 +253,32 @@ class Resource_Hints_Scanner {
 	 * @since 1.0.0
 	 * @param array       $origins Origins found so far. Changed in place.
 	 * @param string|null $url     The URL from the page.
-	 * @param string      $base    URL that a protocol-relative URL takes its scheme from.
+	 * @param string      $base    URL of the page or stylesheet that contains the URL. A relative
+	 *                             URL loads from its origin, and a protocol-relative URL takes its
+	 *                             scheme.
 	 * @param string      $type    The resource type: script, style, font or image.
-	 * @return string|null The absolute URL when it has an origin, or else null. Relative
-	 *                     URLs return null, because they load from the site itself.
+	 * @return string|null The absolute URL when it has an origin, or else null. Relative URLs
+	 *                     return null, so the scanner does not fetch them as stylesheets.
 	 */
 	private static function add_url( array &$origins, $url, $base, $type ) {
-		if ( ! is_string( $url ) || '' === $url || 0 === strpos( $url, 'data:' ) ) {
+		if ( ! is_string( $url ) || '' === $url || 0 === stripos( $url, 'data:' ) ) {
+			return null;
+		}
+
+		$parts = wp_parse_url( $url );
+
+		if ( false === $parts ) {
+			return null;
+		}
+
+		// A relative URL, such as ../fonts/icon.woff2 in a CDN stylesheet, loads from the origin of its base.
+		if ( empty( $parts['scheme'] ) && empty( $parts['host'] ) ) {
+			$origin = self::get_origin( $base );
+
+			if ( '' !== $origin ) {
+				self::add_origin( $origins, $origin, $type );
+			}
+
 			return null;
 		}
 

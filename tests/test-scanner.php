@@ -92,10 +92,43 @@ class Test_Resource_Hints_Scanner extends WP_UnitTestCase {
 				'https://images.example.org'   => array( 'image' ),
 				'https://fonts.example.com'    => array( 'font' ),
 				'https://fonts.gstatic.com'    => array( 'font' ),
-				home_url()                     => array( 'image' ),
+				// The relative stylesheet and the absolute image both load from the site.
+				home_url()                     => array( 'style', 'image' ),
 			),
 			$scan['origins']
 		);
+	}
+
+	public function test_relative_urls_in_a_stylesheet_use_its_origin() {
+		$origins = array( 'https://cdn.example.com' => array( 'style' ) );
+
+		Resource_Hints_Scanner::collect_from_css(
+			'@font-face { src: url(../webfonts/icons.woff2) format("woff2"); } .logo { background: url("img/logo.png"); }',
+			'https://cdn.example.com/css/all.css',
+			$origins
+		);
+
+		$this->assertSame( array( 'https://cdn.example.com' => array( 'style', 'font', 'image' ) ), $origins );
+
+		$suggestions = Resource_Hints_Scanner::get_suggestions( array( 'origins' => $origins ) );
+
+		$this->assertSame( 'anonymous', $suggestions[0]['crossorigin'] );
+	}
+
+	public function test_relative_urls_in_inline_css_use_the_site_origin() {
+		$origins = array();
+
+		Resource_Hints_Scanner::collect_from_html( '<style>.hero { background: url(/wp-content/uploads/hero.jpg); }</style>', $origins );
+
+		$this->assertSame( array( home_url() => array( 'image' ) ), $origins );
+		$this->assertSame( array(), Resource_Hints_Scanner::get_suggestions( array( 'origins' => $origins ) ) );
+	}
+
+	public function test_relative_stylesheets_are_not_fetched() {
+		Resource_Hints_Scanner::scan();
+
+		$this->assertNotContains( '/wp-content/themes/local.css', $this->requests );
+		$this->assertNotContains( home_url( '/wp-content/themes/local.css' ), $this->requests );
 	}
 
 	public function test_suggestions_skip_the_site_and_existing_hints() {
