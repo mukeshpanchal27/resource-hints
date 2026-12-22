@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+	<title>Resource Hints</title>
+	<!-- Colors from the author's other plugin icons: coral #FF7556 and navy #2E3663. No background. -->
+	<!-- Drawn level, then turned so the link moves up and to the right. -->
+	<g fill="none" stroke-linecap="round" transform="rotate(-45 128 128) translate(4 0)">
+		<!-- Motion lines behind the link. -->
+		<g stroke="#FF7556" stroke-width="12">
+			<line x1="30" y1="108" x2="56" y2="108"/>
+			<line x1="12" y1="128" x2="56" y2="128"/>
+			<line x1="30" y1="148" x2="56" y2="148"/>
+		</g>
+		<!-- Two chain links: coral at the back, navy in front. -->
+		<rect x="140" y="98" width="100" height="60" rx="30" stroke="#FF7556" stroke-width="22"/>
+		<rect x="72" y="98" width="100" height="60" rx="30" stroke="#2E3663" stroke-width="22"/>
+		<!-- Coral again over the navy link, so the links look joined. -->
+		<path d="M 140 128 L 140 128 A 30 30 0 0 1 170 98" stroke="#FF7556" stroke-width="22"/>
+	</g>
+</svg>
