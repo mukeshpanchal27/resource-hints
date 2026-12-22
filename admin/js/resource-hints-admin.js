@@ -7,7 +7,83 @@
 ( function () {
 	'use strict';
 
-	const { i18n, loadOn } = window.resourceHintsAdmin;
+	const { i18n, loadOn, labels } = window.resourceHintsAdmin;
+
+	/**
+	 * Returns a button name that says which hint or origin the button acts on.
+	 *
+	 * @param {string} label A label from labels, with a %s placeholder.
+	 * @param {string} url   The hint URL or the origin.
+	 * @return {string} The name.
+	 */
+	function actionLabel( label, url ) {
+		return label.replace( '%s', url );
+	}
+
+	/**
+	 * Tells screen reader users about a change that they cannot see.
+	 *
+	 * @param {string} message The message.
+	 */
+	function speak( message ) {
+		if ( window.wp && window.wp.a11y ) {
+			window.wp.a11y.speak( message );
+		}
+	}
+
+	/**
+	 * Marks a button as busy while its request runs, or as ready again.
+	 *
+	 * The disabled property would make the browser move keyboard focus away from
+	 * the button, so this uses aria-disabled instead.
+	 *
+	 * @param {HTMLElement} button The button.
+	 * @param {boolean}     busy   Whether its request runs.
+	 */
+	function setBusy( button, busy ) {
+		if ( busy ) {
+			button.setAttribute( 'aria-disabled', 'true' );
+		} else {
+			button.removeAttribute( 'aria-disabled' );
+		}
+	}
+
+	/**
+	 * Checks whether a button waits for its request.
+	 *
+	 * @param {HTMLElement} button The button.
+	 * @return {boolean} Whether the button is busy.
+	 */
+	function isBusy( button ) {
+		return 'true' === button.getAttribute( 'aria-disabled' );
+	}
+
+	/**
+	 * Moves keyboard focus to the first ready button of the next row, or else
+	 * of the previous row, or else to a fallback element.
+	 *
+	 * Call it before the row is removed, so focus does not fall back to the page.
+	 *
+	 * @param {HTMLElement} row      The row that goes away.
+	 * @param {string}      selector Selector of the button to focus in a row.
+	 * @param {HTMLElement} fallback Element to focus when no other row exists.
+	 */
+	function focusNearbyRow( row, selector, fallback ) {
+		const rows = [ row.nextElementSibling, row.previousElementSibling ];
+
+		for ( const candidate of rows ) {
+			const button = candidate && candidate.querySelector( selector );
+
+			if ( button && ! isBusy( button ) ) {
+				button.focus();
+				return;
+			}
+		}
+
+		if ( fallback ) {
+			fallback.focus();
+		}
+	}
 
 	/**
 	 * Returns the form that adds a hint. Its data-url is the admin-ajax.php URL.
@@ -167,6 +243,10 @@
 			}
 		} );
 
+		row.querySelector( '.resource-hints-delete' ).setAttribute(
+			'aria-label',
+			actionLabel( labels.delete, hint.href )
+		);
 		setRowEnabled( row, !! hint.enabled );
 
 		document.getElementById( 'table_data' ).prepend( row );
@@ -186,6 +266,13 @@
 		row.classList.toggle( 'inactive', ! enabled );
 		toggle.dataset.enabled = enabled ? '1' : '0';
 		toggle.textContent = enabled ? i18n.turnOff : i18n.turnOn;
+		toggle.setAttribute(
+			'aria-label',
+			actionLabel(
+				enabled ? labels.turnOff : labels.turnOn,
+				row.querySelector( '[data-field="href"]' ).textContent
+			)
+		);
 		row.querySelector( '[data-field="status"]' ).textContent = enabled
 			? i18n.active
 			: i18n.inactive;
@@ -236,7 +323,7 @@
 		);
 		const setDisabled = function ( disabled ) {
 			buttons.forEach( function ( button ) {
-				button.disabled = disabled;
+				setBusy( button, disabled );
 			} );
 		};
 
@@ -262,6 +349,10 @@
 					add.className =
 						'button button-small resource-hints-add-suggestion';
 					add.textContent = i18n.addPreconnect;
+					add.setAttribute(
+						'aria-label',
+						actionLabel( labels.addPreconnect, suggestion.origin )
+					);
 					add.dataset.origin = suggestion.origin;
 					add.dataset.crossorigin = suggestion.crossorigin;
 					actions.appendChild( add );
@@ -303,10 +394,10 @@
 		const submit = form.querySelector( '[type="submit"]' );
 
 		// Stop a second click from saving the same hint twice.
-		if ( submit.disabled ) {
+		if ( isBusy( submit ) ) {
 			return;
 		}
-		submit.disabled = true;
+		setBusy( submit, true );
 
 		const notice = form.querySelector( '.resource-hints-error' );
 		const value = function ( name ) {
@@ -325,6 +416,7 @@
 			.then( function ( response ) {
 				notice.hidden = true;
 				addHintRow( response.data );
+				speak( i18n.added );
 			} )
 			.catch( function ( err ) {
 				notice.querySelector( 'p' ).textContent = errorMessage(
@@ -334,7 +426,7 @@
 				notice.hidden = false;
 			} )
 			.finally( function () {
-				submit.disabled = false;
+				setBusy( submit, false );
 			} );
 	}
 
@@ -343,10 +435,14 @@
 		'click',
 		'.resource-hints-table .resource-hints-toggle',
 		function ( button ) {
+			if ( isBusy( button ) ) {
+				return;
+			}
+
 			const row = button.closest( 'tr' );
 			const enable = '1' !== button.dataset.enabled;
 
-			button.disabled = true;
+			setBusy( button, true );
 
 			post( 'resource_hints_toggle', {
 				id: button.dataset.id,
@@ -354,13 +450,14 @@
 			} )
 				.then( function () {
 					setRowEnabled( row, enable );
+					speak( enable ? i18n.turnedOn : i18n.turnedOff );
 				} )
 				.catch( function () {
 					// eslint-disable-next-line no-alert -- The table row has no place for an error notice.
 					window.alert( i18n.toggleFailed );
 				} )
 				.finally( function () {
-					button.disabled = false;
+					setBusy( button, false );
 				} );
 		}
 	);
@@ -370,37 +467,56 @@
 		'click',
 		'.resource-hints-table .resource-hints-delete',
 		function ( button ) {
+			if ( isBusy( button ) ) {
+				return;
+			}
+
 			// eslint-disable-next-line no-alert -- Ask before deleting, as WordPress core screens do.
 			if ( ! window.confirm( i18n.confirmDelete ) ) {
 				return;
 			}
 
-			button.disabled = true;
+			setBusy( button, true );
 
 			post( 'resource_hints_delete', { id: button.dataset.id } )
 				.then( function () {
-					button.closest( 'tr' ).remove();
+					const row = button.closest( 'tr' );
+
+					focusNearbyRow(
+						row,
+						'.resource-hints-toggle',
+						document.getElementById( 'resource-hints-list-heading' )
+					);
+					row.remove();
 					updateEmptyRow();
+					speak( i18n.deleted );
 				} )
 				.catch( function () {
-					button.disabled = false;
+					setBusy( button, false );
 					// eslint-disable-next-line no-alert -- The table row has no place for an error notice.
 					window.alert( i18n.deleteFailed );
 				} );
 		}
 	);
 
-	on( 'click', '#resource-hints-scan', function () {
-		scan( false );
+	on( 'click', '#resource-hints-scan', function ( button ) {
+		if ( ! isBusy( button ) ) {
+			scan( false );
+		}
 	} );
 
-	on( 'click', '#resource-hints-rescan', function () {
-		scan( true );
+	on( 'click', '#resource-hints-rescan', function ( button ) {
+		if ( ! isBusy( button ) ) {
+			scan( true );
+		}
 	} );
 
 	// Adds a suggested preconnect hint.
 	on( 'click', '.resource-hints-add-suggestion', function ( button ) {
-		button.disabled = true;
+		if ( isBusy( button ) ) {
+			return;
+		}
+		setBusy( button, true );
 
 		post( 'resource_hints_form', {
 			rel: 'preconnect',
@@ -409,11 +525,19 @@
 			load_on: 'all',
 		} )
 			.then( function ( response ) {
+				const row = button.closest( 'tr' );
+
 				addHintRow( response.data );
-				button.closest( 'tr' ).remove();
+				focusNearbyRow(
+					row,
+					'.resource-hints-add-suggestion',
+					document.getElementById( 'resource-hints-rescan' )
+				);
+				row.remove();
+				speak( i18n.added );
 			} )
 			.catch( function ( err ) {
-				button.disabled = false;
+				setBusy( button, false );
 				// eslint-disable-next-line no-alert -- The suggestions table has no place for an error notice.
 				window.alert( errorMessage( err, i18n.saveFailed ) );
 			} );
