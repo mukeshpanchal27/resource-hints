@@ -1,6 +1,8 @@
 # Files and folders that wp dist-archive leaves out of the plugin zip.
 # Keep this list in step with the development files in the repository.
 /.claude
+# macOS Finder files, in any folder.
+.DS_Store
 /.git
 /.github
 /.wordpress-org
