@@ -25,13 +25,12 @@ jobs:
       - name: Install the dist-archive command
         run: wp package install wp-cli/dist-archive-command:@stable
 
-      # Build the zip the same way a release would, so Plugin Check sees only the
+      # Build the zip the same way npm run zip does, so Plugin Check sees only the
       # files listed for release, not the ones in .distignore.
       - name: Build the plugin zip
         run: |
-          wp dist-archive . ./resource-hints.zip
-          mkdir build
-          unzip -q resource-hints.zip -d build
+          wp dist-archive . ./build/resource-hints.zip --plugin-dirname=resource-hints --create-target-dir
+          unzip -q build/resource-hints.zip -d build
 
       # The action writes its own .wp-env.json in the workspace root. Remove the
       # development configuration first, so the action checks only the built zip
