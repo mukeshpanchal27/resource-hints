@@ -49,7 +49,7 @@ Log in at http://localhost:8888/wp-admin with the user `admin` and the password 
 | `public/class-resource-hints-public.php` | Adds hints to the `wp_resource_hints` and `wp_preload_resources` filters |
 | `uninstall.php` | Deletes plugin data |
 | `tests/` | PHPUnit tests |
-| `.wordpress-org/` | Screenshots for the WordPress.org plugin page. `screenshot-1.png` matches caption 1 in `readme.txt`. Not part of the plugin zip. |
+| `.wordpress-org/` | Icon, banner and screenshots for the WordPress.org plugin page. `icon.svg` is the source of the icon PNG files. `screenshot-1.png` matches caption 1 in `readme.txt`. Not part of the plugin zip. |
 
 ## Translations
 
