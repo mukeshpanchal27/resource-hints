@@ -2,8 +2,7 @@
 /**
  * The file that defines the core plugin class
  *
- * A class definition that includes attributes and functions used across both the
- * public-facing side of the site and the admin area.
+ * Loads the classes of the plugin and registers its hooks for the front end and the admin.
  *
  * @link       https://mukeshpanchal.com
  * @since      1.0.0
@@ -20,11 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The core plugin class.
  *
- * This is used to define internationalization, admin-specific hooks, and
- * public-facing site hooks.
- *
- * Also maintains the unique identifier of this plugin as well as the current
- * version of the plugin.
+ * Registers the public hooks on every request, and the admin hooks in the admin only.
+ * Also keeps the plugin name and version, which the admin uses for its CSS and script.
  *
  * @since      1.0.0
  * @package    Resource_Hints
@@ -64,9 +60,8 @@ class Resource_Hints {
 	/**
 	 * Define the core functionality of the plugin.
 	 *
-	 * Set the plugin name and the plugin version that can be used throughout the plugin.
-	 * Load the dependencies, define the locale, and set the hooks for the admin area and
-	 * the public-facing side of the site.
+	 * Sets the plugin name and version, loads the classes, and registers the hooks for the
+	 * front end and the admin.
 	 *
 	 * @since    1.0.0
 	 */
@@ -180,8 +175,7 @@ class Resource_Hints {
 	}
 
 	/**
-	 * The name of the plugin used to uniquely identify it within the context of
-	 * WordPress and to define internationalization functionality.
+	 * The name of the plugin, used as the handle of its admin CSS and script.
 	 *
 	 * @since     1.0.0
 	 * @return    string    The name of the plugin.
