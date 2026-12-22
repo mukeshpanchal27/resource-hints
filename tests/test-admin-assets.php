@@ -53,6 +53,20 @@ class Test_Resource_Hints_Admin_Assets extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The script uses wp-a11y for announcements, and gets the button names.
+	 */
+	public function test_script_depends_on_wp_a11y_and_gets_labels() {
+		$this->admin->enqueue_scripts( get_plugin_page_hookname( Resource_Hints_Admin::PAGE_SLUG, 'options-general.php' ) );
+
+		$this->assertContains( 'wp-a11y', wp_scripts()->registered['resource-hints']->deps );
+
+		$data = (string) wp_scripts()->get_data( 'resource-hints', 'data' );
+
+		$this->assertStringContainsString( '"delete":"Delete %s"', $data );
+		$this->assertStringContainsString( '"deleted":"Resource hint deleted."', $data );
+	}
+
+	/**
 	 * Other admin screens get neither the script nor the stylesheet.
 	 */
 	public function test_other_screens_get_no_assets() {
