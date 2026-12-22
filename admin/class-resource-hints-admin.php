@@ -130,6 +130,7 @@ class Resource_Hints_Admin {
 					'addPreconnect' => __( 'Add as preconnect', 'resource-hints' ),
 				),
 				'loadOn' => $this->get_load_on_labels(),
+				'labels' => $this->get_row_action_labels(),
 			)
 		);
 	}
@@ -647,6 +648,28 @@ class Resource_Hints_Admin {
 	}
 
 	/**
+	 * Returns the accessible names of the row action buttons.
+	 *
+	 * Each name says which hint the button acts on, because every row has the same button text.
+	 * The JavaScript gets the same strings for the rows that it adds.
+	 *
+	 * @since 1.0.0
+	 * @return string[] Names with a %s placeholder for the hint URL, keyed by action.
+	 */
+	private function get_row_action_labels() {
+		return array(
+			/* translators: %s: URL of the resource hint. */
+			'turnOn'        => __( 'Turn on %s', 'resource-hints' ),
+			/* translators: %s: URL of the resource hint. */
+			'turnOff'       => __( 'Turn off %s', 'resource-hints' ),
+			/* translators: %s: URL of the resource hint. */
+			'delete'        => __( 'Delete %s', 'resource-hints' ),
+			/* translators: %s: Origin, such as https://fonts.gstatic.com. */
+			'addPreconnect' => __( 'Add a preconnect hint for %s', 'resource-hints' ),
+		);
+	}
+
+	/**
 	 * Prints one row of the hints table.
 	 *
 	 * The screen also prints an empty row in a template element. The JavaScript clones it
@@ -668,18 +691,19 @@ class Resource_Hints_Admin {
 			)
 		);
 
-		$labels  = $this->get_load_on_labels();
-		$enabled = (bool) $hint['enabled'];
+		$labels      = $this->get_load_on_labels();
+		$labels_aria = $this->get_row_action_labels();
+		$enabled     = (bool) $hint['enabled'];
 		?>
 		<tr class="<?php echo esc_attr( $enabled ? 'active' : 'inactive' ); ?>" data-id="<?php echo esc_attr( $hint['id'] ); ?>">
 			<td class="column-href column-primary">
 				<strong data-field="href"><?php echo esc_html( $hint['href'] ); ?></strong>
 				<div class="row-actions">
 					<span class="toggle">
-						<button type="button" class="button-link resource-hints-toggle" data-id="<?php echo esc_attr( $hint['id'] ); ?>" data-enabled="<?php echo $enabled ? '1' : '0'; ?>"><?php echo $enabled ? esc_html__( 'Turn off', 'resource-hints' ) : esc_html__( 'Turn on', 'resource-hints' ); ?></button> |
+						<button type="button" class="button-link resource-hints-toggle" data-id="<?php echo esc_attr( $hint['id'] ); ?>" data-enabled="<?php echo $enabled ? '1' : '0'; ?>" aria-label="<?php echo esc_attr( sprintf( $enabled ? $labels_aria['turnOff'] : $labels_aria['turnOn'], $hint['href'] ) ); ?>"><?php echo $enabled ? esc_html__( 'Turn off', 'resource-hints' ) : esc_html__( 'Turn on', 'resource-hints' ); ?></button> |
 					</span>
 					<span class="delete">
-						<button type="button" class="button-link button-link-delete resource-hints-delete" data-id="<?php echo esc_attr( $hint['id'] ); ?>"><?php esc_html_e( 'Delete', 'resource-hints' ); ?></button>
+						<button type="button" class="button-link button-link-delete resource-hints-delete" data-id="<?php echo esc_attr( $hint['id'] ); ?>" aria-label="<?php echo esc_attr( sprintf( $labels_aria['delete'], $hint['href'] ) ); ?>"><?php esc_html_e( 'Delete', 'resource-hints' ); ?></button>
 					</span>
 				</div>
 				<button type="button" class="toggle-row"><span class="screen-reader-text"><?php esc_html_e( 'Show more details', 'resource-hints' ); ?></span></button>

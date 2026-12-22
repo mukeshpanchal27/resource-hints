@@ -7,7 +7,18 @@
 ( function () {
 	'use strict';
 
-	const { i18n, loadOn } = window.resourceHintsAdmin;
+	const { i18n, loadOn, labels } = window.resourceHintsAdmin;
+
+	/**
+	 * Returns a button name that says which hint or origin the button acts on.
+	 *
+	 * @param {string} label A label from labels, with a %s placeholder.
+	 * @param {string} url   The hint URL or the origin.
+	 * @return {string} The name.
+	 */
+	function actionLabel( label, url ) {
+		return label.replace( '%s', url );
+	}
 
 	/**
 	 * Returns the form that adds a hint. Its data-url is the admin-ajax.php URL.
@@ -167,6 +178,10 @@
 			}
 		} );
 
+		row.querySelector( '.resource-hints-delete' ).setAttribute(
+			'aria-label',
+			actionLabel( labels.delete, hint.href )
+		);
 		setRowEnabled( row, !! hint.enabled );
 
 		document.getElementById( 'table_data' ).prepend( row );
@@ -186,6 +201,13 @@
 		row.classList.toggle( 'inactive', ! enabled );
 		toggle.dataset.enabled = enabled ? '1' : '0';
 		toggle.textContent = enabled ? i18n.turnOff : i18n.turnOn;
+		toggle.setAttribute(
+			'aria-label',
+			actionLabel(
+				enabled ? labels.turnOff : labels.turnOn,
+				row.querySelector( '[data-field="href"]' ).textContent
+			)
+		);
 		row.querySelector( '[data-field="status"]' ).textContent = enabled
 			? i18n.active
 			: i18n.inactive;
@@ -262,6 +284,10 @@
 					add.className =
 						'button button-small resource-hints-add-suggestion';
 					add.textContent = i18n.addPreconnect;
+					add.setAttribute(
+						'aria-label',
+						actionLabel( labels.addPreconnect, suggestion.origin )
+					);
 					add.dataset.origin = suggestion.origin;
 					add.dataset.crossorigin = suggestion.crossorigin;
 					actions.appendChild( add );
