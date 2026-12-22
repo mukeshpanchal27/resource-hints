@@ -12,6 +12,7 @@
 /.phpunit.result.cache
 /_typos.toml
 /bin
+/build
 /node_modules
 /tests
 /vendor
