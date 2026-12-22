@@ -15,6 +15,7 @@
 		"build": "npm run build:js && npm run build:css",
 		"build:js": "terser admin/js/resource-hints-admin.js --compress --mangle --output admin/js/resource-hints-admin.min.js",
 		"build:css": "cleancss --output admin/css/resource-hints-admin.min.css admin/css/resource-hints-admin.css",
+		"zip": "npm run build && wp-env run cli --env-cwd=wp-content/plugins/resource-hints wp dist-archive . ./build/resource-hints.zip --plugin-dirname=resource-hints --create-target-dir --force",
 		"test:php": "wp-env run cli --env-cwd=wp-content/plugins/resource-hints vendor/bin/phpunit",
 		"lint:js": "eslint .",
 		"format:js": "eslint --fix ."
